@@ -8,6 +8,7 @@ use markov_collector::{
     buffer::EventBuffer,
     config::ServerConfig,
     handlers::{collect, health, query_events, stats, AppState},
+    tag_handlers::{delete_tag, list_tags, save_tag, site_config},
     IpAnonymizer,
 };
 use markov_core::traits::{EventRepository, MetadataRepository};
@@ -65,6 +66,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/api/v1/collect", post(collect))
         .route("/api/v1/events", get(query_events))
         .route("/api/v1/stats", get(stats))
+        .route("/api/v1/tags", get(list_tags).post(save_tag))
+        .route("/api/v1/tags/{tag_id}", axum::routing::delete(delete_tag))
+        .route("/api/v1/config/{site_id}", get(site_config))
         .layer(cors)
         .with_state(state);
 

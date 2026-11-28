@@ -31,4 +31,5 @@ pub trait MetadataRepository: Send + Sync {
     async fn save_site(&self, site: &SiteConfig) -> Result<()>;
     async fn list_tags(&self, site_id: &str) -> Result<Vec<TagDefinition>>;
     async fn save_tag(&self, tag: &TagDefinition) -> Result<()>;
+    async fn delete_tag(&self, site_id: &str, tag_id: &str) -> Result<()>;
 }

@@ -1,20 +1,27 @@
-// Dummy Website Markov Integration Client
+// Dummy Website Markov Integration Client with Dual-Mode Support
 const MARKOV_ENDPOINT = 'http://localhost:8080/api/v1/collect';
 const QUERY_ENDPOINT = 'http://localhost:8080/api/v1/events?site_id=demo_site';
 const HEALTH_ENDPOINT = 'http://localhost:8080/api/v1/health';
 
+let activeMode = 'dev';
 let consent = { analytics_storage: true, ad_storage: true };
 
-// Middleware Pipeline Implementation (Method 2)
+function switchMode(mode) {
+  activeMode = mode;
+  document.getElementById('btnDevMode').className = `mode-btn ${mode === 'dev' ? 'active' : ''}`;
+  document.getElementById('btnUiMode').className = `mode-btn ${mode === 'ui' ? 'active' : ''}`;
+  document.getElementById('devControls').style.display = mode === 'dev' ? 'block' : 'none';
+  document.getElementById('uiControls').style.display = mode === 'ui' ? 'block' : 'none';
+  logAudit('MODE', `Switched to ${mode === 'dev' ? 'Mode 1: Developer-First' : 'Mode 2: Classic UI Tag Manager'}`, 'log-client');
+}
+
 async function sendMarkovEvent(eventName, properties = {}) {
-  // 1. Consent Guard Middleware
   if (!consent.analytics_storage) {
-    logAudit('CLIENT', `[Blocked] Event '${eventName}' dropped: analytics_storage=false`, 'log-error');
+    logAudit('CLIENT', `[Blocked] Event '${eventName}' dropped by consent guard`, 'log-error');
     return;
   }
 
-  // 2. PII Scrubber Middleware
-  const sanitized = { ...properties };
+  const sanitized = { ...properties, _mode: activeMode };
   delete sanitized.email;
   delete sanitized.password;
 
@@ -26,7 +33,7 @@ async function sendMarkovEvent(eventName, properties = {}) {
     properties: sanitized,
   };
 
-  logAudit('CLIENT', `Dispatching '${eventName}' payload: ${JSON.stringify(sanitized)}`, 'log-client');
+  logAudit('CLIENT', `[${activeMode.toUpperCase()}] Dispatching '${eventName}': ${JSON.stringify(sanitized)}`, 'log-client');
 
   try {
     const res = await fetch(MARKOV_ENDPOINT, {
@@ -35,45 +42,47 @@ async function sendMarkovEvent(eventName, properties = {}) {
       body: JSON.stringify(payload),
     });
     if (res.ok) {
-      logAudit('SERVER', `HTTP 202: Event accepted & buffered`, 'log-server');
+      logAudit('SERVER', `HTTP 202: Event buffered in Rust collector`, 'log-server');
     } else {
-      logAudit('SERVER', `HTTP ${res.status}: Failed to collect`, 'log-error');
+      logAudit('SERVER', `HTTP ${res.status}: Ingestion error`, 'log-error');
     }
   } catch (err) {
     logAudit('SERVER', `Network Error: ${err.message}`, 'log-error');
   }
 }
 
-// User Action Handlers (Method 1 Event Types)
-function trackProductView(productId, price) {
-  sendMarkovEvent('view_item', { item_id: productId, price, currency: 'USD' });
-}
+// Mode 1: Code-First User Handlers
+function trackProductView(id, price) { sendMarkovEvent('view_item', { item_id: id, price }); }
+function trackAddToCart(id, price) { sendMarkovEvent('add_to_cart', { item_id: id, price, qty: 1 }); }
+function trackCheckout() { sendMarkovEvent('checkout_completed', { amount: 329.98, currency: 'USD' }); }
 
-function trackAddToCart(productId, price) {
-  sendMarkovEvent('add_to_cart', { item_id: productId, price, quantity: 1 });
-}
+// Mode 2: Declarative Auto-Tracking Delegation
+document.addEventListener('click', (e) => {
+  if (activeMode !== 'ui') return;
+  const target = e.target.closest('[data-markov-track]');
+  if (!target) return;
 
-function trackCheckout() {
-  sendMarkovEvent('checkout_completed', {
-    order_id: 'ord_' + Math.floor(Math.random() * 10000),
-    amount: 329.98,
-    currency: 'USD',
-  });
-}
+  const eventName = target.getAttribute('data-markov-track');
+  const props = {};
+  for (const attr of Array.from(target.attributes)) {
+    if (attr.name.startsWith('data-markov-') && attr.name !== 'data-markov-track') {
+      const key = attr.name.replace('data-markov-', '').replace(/-/g, '_');
+      props[key] = attr.value;
+    }
+  }
+  sendMarkovEvent(eventName, props);
+});
 
 function logAudit(source, text, cls) {
   const terminal = document.getElementById('auditLog');
   const entry = document.createElement('div');
   entry.className = `log-entry ${cls}`;
-  const time = new Date().toLocaleTimeString();
-  entry.textContent = `[${time}] [${source}] ${text}`;
+  entry.textContent = `[${new Date().toLocaleTimeString()}] [${source}] ${text}`;
   terminal.appendChild(entry);
   terminal.scrollTop = terminal.scrollHeight;
 }
 
-function clearAuditLog() {
-  document.getElementById('auditLog').innerHTML = '';
-}
+function clearAuditLog() { document.getElementById('auditLog').innerHTML = ''; }
 
 async function queryBackendEvents() {
   try {
@@ -81,38 +90,28 @@ async function queryBackendEvents() {
     const data = await res.json();
     logAudit('SERVER', `Fetched ${data.length} persisted events from DB`, 'log-server');
   } catch (e) {
-    logAudit('SERVER', `Failed to query events: ${e.message}`, 'log-error');
+    logAudit('SERVER', `Failed to query: ${e.message}`, 'log-error');
   }
 }
 
-// Check Backend Health
 async function checkHealth() {
   const badge = document.getElementById('backendStatus');
   try {
     const res = await fetch(HEALTH_ENDPOINT);
     if (res.ok) {
-      badge.textContent = 'Backend: Connected (Port 8080)';
+      badge.textContent = 'Backend: Online (8080)';
       badge.className = 'status-badge status-ok';
     } else {
       badge.textContent = 'Backend: Error';
       badge.className = 'status-badge status-err';
     }
-  } catch (_) {
+  } catch {
     badge.textContent = 'Backend: Offline';
     badge.className = 'status-badge status-err';
   }
 }
 
-// Consent Event Listeners
-document.getElementById('consentAnalytics').addEventListener('change', (e) => {
-  consent.analytics_storage = e.target.checked;
-});
-document.getElementById('consentAds').addEventListener('change', (e) => {
-  consent.ad_storage = e.target.checked;
-});
-
-// Auto-track Initial Pageview & Health
 window.addEventListener('DOMContentLoaded', () => {
   checkHealth();
-  sendMarkovEvent('page_view', { title: document.title });
+  setInterval(checkHealth, 5000);
 });

@@ -6,7 +6,7 @@
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
   "scripts": {
-    "build": "bun build ./src/index.ts --outdir ./dist",
+    "build": "bun build ./src/index.ts --outdir ./dist && bun build ./src/global.ts --outfile ./dist/markov.global.js --minify",
     "typecheck": "bun build ./src/index.ts --outdir ./dist --no-bundle"
   },
   "devDependencies": {

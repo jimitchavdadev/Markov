@@ -62,4 +62,8 @@ impl MetadataRepository for SqlRepository {
     async fn save_tag(&self, tag: &TagDefinition) -> Result<()> {
         SqlMetaRepo(&self.db).save_tag(tag).await
     }
+
+    async fn delete_tag(&self, site_id: &str, tag_id: &str) -> Result<()> {
+        SqlMetaRepo(&self.db).delete_tag(site_id, tag_id).await
+    }
 }

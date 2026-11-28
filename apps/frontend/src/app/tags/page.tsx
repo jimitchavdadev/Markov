@@ -1,7 +1,11 @@
-import { TagList } from "../../components/tag-list";
+import { fetchTags } from "../../lib/api-client";
+import { TagManagerClient } from "../../components/tag-manager-client";
+import { DualModeGuide } from "../../components/dual-mode-guide";
 import type { TagRule } from "../../lib/types";
 
-const mockTags: TagRule[] = [
+export const dynamic = "force-dynamic";
+
+const fallbackTags: TagRule[] = [
   {
     id: "tag_webhook_01",
     name: "Orders Webhook Dispatcher",
@@ -19,30 +23,26 @@ const mockTags: TagRule[] = [
     destination: "meta_capi",
     enabled: true,
   },
-  {
-    id: "tag_slack_03",
-    name: "VIP Signup Slack Alert",
-    site_id: "default-site",
-    trigger_event: "signup",
-    destination: "webhook",
-    enabled: false,
-    endpoint_url: "https://hooks.slack.com/services/...",
-  },
 ];
 
-export default function TagsPage() {
+export default async function TagsPage() {
+  const serverTags = await fetchTags("default-site");
+  const tags = serverTags.length > 0 ? serverTags : fallbackTags;
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div>
         <h1 className="text-2xl font-bold text-white tracking-tight">
-          Server-Side Tags & Outbound Dispatchers
+          Tag Studio & Dual-Mode Configuration
         </h1>
         <p className="text-sm text-slate-400 mt-1">
-          Zero-overhead server-side execution. Replaces heavy client GTM container scripts.
+          Supports both Code-First Developer tracking and Classic No-Code UI Tag Management.
         </p>
       </div>
 
-      <TagList tags={mockTags} />
+      <DualModeGuide />
+
+      <TagManagerClient initialTags={tags} siteId="default-site" />
     </div>
   );
 }
