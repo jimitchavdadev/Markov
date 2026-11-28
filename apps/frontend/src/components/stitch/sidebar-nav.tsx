@@ -15,12 +15,16 @@ export function SidebarNav() {
     <div className="p-space-sm flex flex-col gap-space-sm">
       <div>
         <span className="px-space-sm font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider block mb-space-xs">
-          GA4 Analytics Suite
+          GA4 &amp; Looker BI Suite
         </span>
         <nav className="flex flex-col gap-0.5">
           <Link href="/" className={navClass("/")}>
             <span className="material-symbols-outlined text-[18px]">stream</span>
             <span className="font-body-default text-body-default">Real-Time Ingestion</span>
+          </Link>
+          <Link href="/looker" className={navClass("/looker")}>
+            <span className="material-symbols-outlined text-[18px]">dashboard_customize</span>
+            <span className="font-body-default text-body-default">Looker BI &amp; AI Studio</span>
           </Link>
           <Link href="/reports" className={navClass("/reports")}>
             <span className="material-symbols-outlined text-[18px]">analytics</span>
