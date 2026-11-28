@@ -36,30 +36,30 @@ export default async function OverviewPage() {
 
   return (
     <div className="space-y-8">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
             Analytics Overview
           </h1>
-          <p className="text-sm text-slate-400 mt-1">
+          <p className="text-xs sm:text-sm text-slate-400 mt-1">
             Real-time telemetry and tag dispatch metrics.
           </p>
         </div>
-        <div className="flex gap-3">
-          <Link href="/events">
-            <Button variant="outline" size="sm">
+        <div className="flex flex-wrap gap-2 sm:gap-3 w-full sm:w-auto">
+          <Link href="/events" className="flex-1 sm:flex-initial">
+            <Button variant="outline" size="sm" className="w-full sm:w-auto">
               Live Stream
             </Button>
           </Link>
-          <Link href="/tags">
-            <Button variant="primary" size="sm">
+          <Link href="/tags" className="flex-1 sm:flex-initial">
+            <Button variant="primary" size="sm" className="w-full sm:w-auto">
               Manage Tags
             </Button>
           </Link>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {metrics.map((m) => (
           <MetricsCard key={m.label} item={m} />
         ))}

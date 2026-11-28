@@ -1,9 +1,11 @@
 import type { MarkovClient } from './client';
+import { enableScrollTracking } from './scroll';
 
 export interface AutoTrackOptions {
   trackPageViews?: boolean;
   trackClicks?: boolean;
   trackForms?: boolean;
+  trackScroll?: boolean;
 }
 
 export function enableAutoTracking(
@@ -15,12 +17,23 @@ export function enableAutoTracking(
       return;
     }
 
-    const { trackPageViews = true, trackClicks = true, trackForms = true } = options;
+    const {
+      trackPageViews = true,
+      trackClicks = true,
+      trackForms = true,
+      trackScroll = true,
+    } = options;
+
+    let resetScroll: (() => void) | null = null;
+    if (trackScroll) {
+      resetScroll = enableScrollTracking(client);
+    }
 
     // 1. Automatic Page View Tracking (Initial + SPA pushState/popstate)
     if (trackPageViews) {
       const firePageView = () => {
         try {
+          if (resetScroll) resetScroll();
           client.track('page_view', {
             title: document.title,
             url: window.location.href,
@@ -78,11 +91,17 @@ export function enableAutoTracking(
             const tagName = target.tagName ? target.tagName.toLowerCase() : '';
             if (tagName === 'button' || tagName === 'a') {
               const text = target.textContent ? target.textContent.trim().slice(0, 60) : '';
+              const anchor = target as HTMLAnchorElement;
+              const isOutbound =
+                tagName === 'a' &&
+                Boolean(anchor.hostname && anchor.hostname !== window.location.hostname);
+
               client.track('click', {
                 element: tagName,
                 text,
                 id: target.id || undefined,
-                href: (target as HTMLAnchorElement).href || undefined,
+                href: anchor.href || undefined,
+                outbound: isOutbound || undefined,
               });
             }
           } catch (err) {

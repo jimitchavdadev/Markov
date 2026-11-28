@@ -11,11 +11,13 @@ export class MarkovClient<TPlan = Record<string, Record<string, unknown>>> {
   private pipeline = new Pipeline();
   private config: MarkovConfig;
   private anonymousId: string;
+  private sessionId: string;
   private consent: ConsentState = { ad_storage: true, analytics_storage: true };
 
   constructor(config: MarkovConfig) {
     this.config = config;
     this.anonymousId = this.getOrInitAnonymousId();
+    this.sessionId = this.getOrInitSessionId();
 
     try {
       // Default Middleware Pipeline (Method 2)
@@ -59,11 +61,13 @@ export class MarkovClient<TPlan = Record<string, Record<string, unknown>>> {
     properties: TPlan[K]
   ): Promise<void> {
     try {
+      this.refreshSession();
       const event: MarkovEvent = {
         id: this.generateUuid(),
         siteId: this.config.siteId,
         eventName: String(eventName),
         anonymousId: this.anonymousId,
+        sessionId: this.sessionId,
         timestamp: new Date().toISOString(),
         path: typeof window !== 'undefined' ? window.location.pathname : undefined,
         referrer: typeof document !== 'undefined' ? document.referrer : undefined,
@@ -76,6 +80,39 @@ export class MarkovClient<TPlan = Record<string, Record<string, unknown>>> {
         console.warn('[Markov] Track call intercepted error:', err);
       }
     }
+  }
+
+  private refreshSession(): void {
+    const SESSION_TIMEOUT_MS = 30 * 60 * 1000;
+    try {
+      if (typeof sessionStorage !== 'undefined') {
+        const lastTs = parseInt(sessionStorage.getItem('__markov_session_ts') || '0', 10);
+        const now = Date.now();
+        if (now - lastTs > SESSION_TIMEOUT_MS) {
+          this.sessionId = this.generateUuid();
+          sessionStorage.setItem('__markov_session_id', this.sessionId);
+        }
+        sessionStorage.setItem('__markov_session_ts', String(now));
+      }
+    } catch {
+      // In-memory fallback
+    }
+  }
+
+  private getOrInitSessionId(): string {
+    try {
+      if (typeof sessionStorage !== 'undefined') {
+        const stored = sessionStorage.getItem('__markov_session_id');
+        if (stored) return stored;
+        const id = this.generateUuid();
+        sessionStorage.setItem('__markov_session_id', id);
+        sessionStorage.setItem('__markov_session_ts', String(Date.now()));
+        return id;
+      }
+    } catch {
+      // In-memory fallback
+    }
+    return this.generateUuid();
   }
 
   private getOrInitAnonymousId(): string {

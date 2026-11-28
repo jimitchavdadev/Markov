@@ -60,8 +60,8 @@ export function TagCreatorModal({ isOpen, onClose, onCreated, siteId = "default-
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-      <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 max-w-md w-full shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+      <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 sm:p-6 max-w-lg w-full max-h-[92vh] overflow-y-auto shadow-2xl my-auto">
         <h3 className="text-lg font-semibold text-white">Create Server-Side Tag</h3>
         <p className="text-xs text-slate-400 mt-1">
           Dispatches zero-overhead server triggers when incoming events match.
