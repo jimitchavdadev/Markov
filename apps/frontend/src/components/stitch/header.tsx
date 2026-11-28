@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 
 interface HeaderProps {
@@ -14,6 +14,12 @@ export function StitchHeader({
 }: HeaderProps = {}) {
   const [mode, setMode] = useState<"dev" | "visual">("dev");
   const [isDark, setIsDark] = useState(true);
+
+  useEffect(() => {
+    if (typeof document !== "undefined") {
+      setIsDark(document.documentElement.classList.contains("dark"));
+    }
+  }, []);
 
   const toggleTheme = () => {
     const next = !isDark;

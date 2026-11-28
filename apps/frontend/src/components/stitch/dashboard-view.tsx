@@ -17,6 +17,18 @@ export function StitchDashboardView() {
   const [selectedIndex, setSelectedIndex] = useState(0);
 
   useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const themeParam = params.get("theme");
+      if (themeParam === "light") {
+        document.documentElement.classList.remove("dark");
+      } else if (themeParam === "dark") {
+        document.documentElement.classList.add("dark");
+      }
+    }
+  }, []);
+
+  useEffect(() => {
     if (!isStreamRunning) return;
     const interval = setInterval(() => {
       const jitter = Math.floor(Math.random() * 800) - 400;
