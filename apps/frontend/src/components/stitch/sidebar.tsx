@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 
 interface SidebarProps {
   isOpen?: boolean;
@@ -11,6 +12,7 @@ interface SidebarProps {
 export function StitchSidebar({ isOpen = false, onClose }: SidebarProps) {
   const [activeEngine, setActiveEngine] = useState<"sql" | "mongo">("sql");
   const [copied, setCopied] = useState(false);
+  const pathname = usePathname();
 
   const copyScript = () => {
     try {
@@ -21,6 +23,11 @@ export function StitchSidebar({ isOpen = false, onClose }: SidebarProps) {
       // Fallback
     }
   };
+
+  const navClass = (path: string) =>
+    pathname === path
+      ? "flex items-center gap-space-sm px-space-sm py-1.5 rounded transition-all bg-surface-container-high text-primary font-body-emphasis border border-primary/20"
+      : "flex items-center gap-space-sm px-space-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all";
 
   return (
     <>
@@ -65,19 +72,19 @@ export function StitchSidebar({ isOpen = false, onClose }: SidebarProps) {
                 Telemetry & Ingestion
               </span>
               <nav className="flex flex-col gap-0.5">
-                <Link href="/" className="flex items-center gap-space-sm px-space-sm py-1.5 rounded transition-all bg-surface-container-high text-primary font-body-emphasis">
+                <Link href="/" className={navClass("/")}>
                   <span className="material-symbols-outlined text-[18px]">stream</span>
                   <span className="font-body-default text-body-default">Live Stream</span>
                 </Link>
-                <Link href="/events" className="flex items-center gap-space-sm px-space-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all">
+                <Link href="/events" className={navClass("/events")}>
                   <span className="material-symbols-outlined text-[18px]">schema</span>
                   <span className="font-body-default text-body-default">Event Contracts & Schemas</span>
                 </Link>
-                <Link href="/tags" className="flex items-center gap-space-sm px-space-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all">
+                <Link href="/tags" className={navClass("/tags")}>
                   <span className="material-symbols-outlined text-[18px]">dynamic_form</span>
                   <span className="font-body-default text-body-default">Pipeline Middleware</span>
                 </Link>
-                <Link href="/health" className="flex items-center gap-space-sm px-space-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all">
+                <Link href="/health" className={navClass("/health")}>
                   <span className="material-symbols-outlined text-[18px]">hub</span>
                   <span className="font-body-default text-body-default">Ingestion Bus / Kafka</span>
                 </Link>
@@ -89,15 +96,15 @@ export function StitchSidebar({ isOpen = false, onClose }: SidebarProps) {
                 Server-Side Tag Manager
               </span>
               <nav className="flex flex-col gap-0.5">
-                <Link href="/tags" className="flex items-center gap-space-sm px-space-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all">
+                <Link href="/tags" className={navClass("/rules")}>
                   <span className="material-symbols-outlined text-[18px]">bolt</span>
                   <span className="font-body-default text-body-default">Trigger Rules</span>
                 </Link>
-                <Link href="/events" className="flex items-center gap-space-sm px-space-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all">
+                <Link href="/events" className={navClass("/dispatchers")}>
                   <span className="material-symbols-outlined text-[18px]">webhook</span>
                   <span className="font-body-default text-body-default">Edge Dispatchers</span>
                 </Link>
-                <Link href="/tags" className="flex items-center gap-space-sm px-space-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all">
+                <Link href="/tags" className={navClass("/destinations")}>
                   <span className="material-symbols-outlined text-[18px]">swap_horiz</span>
                   <span className="font-body-default text-body-default">Destination Catalog</span>
                 </Link>
@@ -109,11 +116,11 @@ export function StitchSidebar({ isOpen = false, onClose }: SidebarProps) {
                 Observability & Health
               </span>
               <nav className="flex flex-col gap-0.5">
-                <Link href="/health" className="flex items-center gap-space-sm px-space-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all">
+                <Link href="/health" className={navClass("/privacy")}>
                   <span className="material-symbols-outlined text-[18px]">lock_reset</span>
                   <span className="font-body-default text-body-default">Cryptographic Privacy</span>
                 </Link>
-                <Link href="/health" className="flex items-center gap-space-sm px-space-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all">
+                <Link href="/health" className={navClass("/storage")}>
                   <span className="material-symbols-outlined text-[18px]">database</span>
                   <span className="font-body-default text-body-default">Storage Engine</span>
                 </Link>
@@ -123,7 +130,7 @@ export function StitchSidebar({ isOpen = false, onClose }: SidebarProps) {
         </div>
 
         <div className="p-space-sm bg-surface-container-low flex flex-col gap-space-sm border-t border-surface-container">
-          <div className="bg-surface-container p-space-sm rounded flex flex-col gap-space-xs">
+          <div className="bg-surface-container p-space-sm rounded flex flex-col gap-space-xs border border-surface-container">
             <div className="flex items-center justify-between">
               <span className="font-label-caps text-label-caps text-on-surface-variant uppercase">
                 Active Engine
@@ -144,14 +151,14 @@ export function StitchSidebar({ isOpen = false, onClose }: SidebarProps) {
             </div>
           </div>
 
-          <div className="bg-surface-container p-space-sm rounded flex flex-col gap-space-xs">
+          <div className="bg-surface-container p-space-sm rounded flex flex-col gap-space-xs border border-surface-container">
             <div className="flex items-center justify-between">
               <span className="font-label-caps text-label-caps text-on-surface-variant uppercase">
                 Client Script Tag
               </span>
               <span className="font-code-compact text-code-compact text-primary">1.2kB gzip</span>
             </div>
-            <div className="flex items-center justify-between bg-surface-container-lowest px-space-sm py-1 rounded">
+            <div className="flex items-center justify-between bg-surface-container-lowest px-space-sm py-1 rounded border border-surface-container">
               <code className="font-code-compact text-code-compact text-tertiary truncate">
                 &lt;script src=&quot;https://markov.io/m.js&quot; async&gt;&lt;/script&gt;
               </code>
