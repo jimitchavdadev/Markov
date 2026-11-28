@@ -12,24 +12,24 @@ export default async function OverviewPage() {
   const metrics = [
     {
       label: "Total Events Ingested",
-      value: stats.total_events.toLocaleString(),
+      value: (stats?.total_events ?? 0).toLocaleString(),
       change: "+100%",
       trend: "up" as const,
       description: "Aggregated in Rust collector memory buffer",
     },
     {
       label: "Storage Engine",
-      value: stats.db_type.toUpperCase(),
+      value: (stats?.db_type ?? "SQL").toUpperCase(),
       description: "Polyglot dynamic storage provider",
     },
     {
       label: "Buffer Queue",
-      value: `${stats.buffer_queued} pending`,
+      value: `${stats?.buffer_queued ?? 0} pending`,
       description: "Batch flushing every 500ms or 1,000 items",
     },
     {
       label: "Uptime",
-      value: `${Math.floor(stats.uptime_seconds / 60)}m ${stats.uptime_seconds % 60}s`,
+      value: `${Math.floor((stats?.uptime_seconds ?? 0) / 60)}m ${(stats?.uptime_seconds ?? 0) % 60}s`,
       description: "Collector service running on Tokio runtime",
     },
   ];

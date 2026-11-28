@@ -12,8 +12,8 @@ export function EventsTable({ events, emptyMessage = "No events recorded yet." }
     eventName: e.event_name,
     siteId: e.site_id,
     timestamp: e.timestamp,
-    anonIpHash: e.anon_ip_hash,
-    payload: e.payload,
+    anonIpHash: e.anon_ip_hash || (e as any).anonymous_id || "anonymous",
+    payload: e.payload || (e as any).properties || {},
   }));
 
   if (items.length === 0) {

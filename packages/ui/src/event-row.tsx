@@ -8,8 +8,8 @@ export interface EventRowProps {
 }
 
 export const EventRow: FC<EventRowProps> = ({ event, className = "" }) => {
-  const shortTime = new Date(event.timestamp).toLocaleTimeString();
-  const shortHash = event.anonIpHash.slice(0, 10);
+  const shortTime = event.timestamp ? new Date(event.timestamp).toLocaleTimeString() : "—";
+  const shortHash = (event.anonIpHash || "anon").slice(0, 10);
 
   return (
     <tr className={`border-b border-slate-800/60 hover:bg-slate-900/50 transition-colors text-xs font-mono ${className}`}>
