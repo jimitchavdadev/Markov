@@ -108,4 +108,14 @@ impl<'a> MetadataRepository for SqlMetaRepo<'a> {
             .map_err(|e| MarkovError::Storage(e.to_string()))?;
         Ok(())
     }
+
+    async fn delete_tag(&self, site_id: &str, tag_id: &str) -> Result<()> {
+        tag::Entity::delete_many()
+            .filter(tag::Column::SiteId.eq(site_id))
+            .filter(tag::Column::TagId.eq(tag_id))
+            .exec(self.0)
+            .await
+            .map_err(|e| MarkovError::Storage(e.to_string()))?;
+        Ok(())
+    }
 }

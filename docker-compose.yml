@@ -1,0 +1,63 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: markov-postgres
+    environment:
+      POSTGRES_USER: markov
+      POSTGRES_PASSWORD: markov_secure_password
+      POSTGRES_DB: markov
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U markov -d markov"]
+      interval: 3s
+      timeout: 3s
+      retries: 5
+
+  mongo:
+    image: mongo:7.0
+    container_name: markov-mongo
+    ports:
+      - "27017:27017"
+    command: ["mongod", "--wiredTigerCacheSizeGB", "0.25"]
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 3s
+      timeout: 3s
+      retries: 5
+
+  collector:
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+    container_name: markov-collector
+    environment:
+      MARKOV_PORT: "8080"
+      MARKOV_DB_TYPE: "sql"
+      MARKOV_DATABASE_URL: "postgres://markov:markov_secure_password@postgres:5432/markov"
+      MARKOV_SALT_SECRET: "markov_production_daily_salt_secret_key"
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  studio:
+    build:
+      context: .
+      dockerfile: apps/frontend/Dockerfile
+    container_name: markov-studio
+    environment:
+      NEXT_PUBLIC_COLLECTOR_URL: "http://collector:8080"
+    ports:
+      - "3000:3000"
+    depends_on:
+      - collector
+
+volumes:
+  postgres_data:
+  mongo_data:

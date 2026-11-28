@@ -3,50 +3,87 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Markov Store — Live Demo & SDK Audit Harness</title>
+  <title>Markov Store — Dual-Mode Demo & Audit Harness</title>
   <link rel="stylesheet" href="styles.css" />
+  <style>
+    .mode-switch { display: flex; gap: 8px; margin-bottom: 20px; }
+    .mode-btn { flex: 1; padding: 10px; border: 1px solid #334155; background: #0f172a; color: #94a3b8; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.85rem; }
+    .mode-btn.active { background: #1e293b; color: #38bdf8; border-color: #38bdf8; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; margin-left: 6px; }
+    .pill-code { background: #1e3a8a; color: #93c5fd; }
+    .pill-ui { background: #581c87; color: #e9d5ff; }
+  </style>
 </head>
 <body>
   <header>
-    <div class="logo">⚡ Markov Store Demo</div>
+    <div class="logo">⚡ Markov Dual-Mode Demo</div>
     <div class="status-badge" id="backendStatus">Connecting...</div>
   </header>
 
   <main>
-    <section class="card">
-      <h2>1. Consent & Privacy Controls (Method 2 Middleware)</h2>
-      <p>Toggle consent states to audit client-side consent guard behavior:</p>
+    <div class="mode-switch">
+      <button class="mode-btn active" id="btnDevMode" onclick="switchMode('dev')">
+        Mode 1: Developer-First <span class="pill pill-code">Code & Contracts</span>
+      </button>
+      <button class="mode-btn" id="btnUiMode" onclick="switchMode('ui')">
+        Mode 2: Classic GTM Style <span class="pill pill-ui">Implement Once / UI Driven</span>
+      </button>
+    </div>
+
+    <section class="card" id="devControls">
+      <h2>1. Developer Mode: Custom Middlewares & Typed Contracts</h2>
+      <p>Developer handles schema, consent, and custom client logic in code:</p>
       <div class="toggles">
         <label><input type="checkbox" id="consentAnalytics" checked /> Analytics Storage</label>
         <label><input type="checkbox" id="consentAds" checked /> Ad Personalization</label>
       </div>
-    </section>
-
-    <section class="card">
-      <h2>2. Interactive Event Generator (Method 1 Contracts)</h2>
-      <div class="products-grid">
+      <div class="products-grid" style="margin-top: 16px;">
         <div class="product">
           <h3>Ultralight Runner Shoes</h3>
           <p class="price">$129.99</p>
-          <button class="btn" onclick="trackProductView('shoe-01', 129.99)">View Product</button>
-          <button class="btn btn-primary" onclick="trackAddToCart('shoe-01', 129.99)">Add to Cart</button>
+          <button class="btn" onclick="trackProductView('shoe-01', 129.99)">View Product (Code)</button>
+          <button class="btn btn-primary" onclick="trackAddToCart('shoe-01', 129.99)">Add to Cart (Code)</button>
         </div>
         <div class="product">
           <h3>Noise-Canceling Pro Buds</h3>
           <p class="price">$199.99</p>
-          <button class="btn" onclick="trackProductView('buds-02', 199.99)">View Product</button>
-          <button class="btn btn-primary" onclick="trackAddToCart('buds-02', 199.99)">Add to Cart</button>
+          <button class="btn" onclick="trackProductView('buds-02', 199.99)">View Product (Code)</button>
+          <button class="btn btn-primary" onclick="trackAddToCart('buds-02', 199.99)">Add to Cart (Code)</button>
         </div>
       </div>
       <div class="checkout-box">
-        <button class="btn btn-success" onclick="trackCheckout()">Simulate Checkout Completed ($329.98)</button>
+        <button class="btn btn-success" onclick="trackCheckout()">Simulate Checkout ($329.98)</button>
+      </div>
+    </section>
+
+    <section class="card" id="uiControls" style="display: none;">
+      <h2>2. UI-Driven Mode: Declarative Auto-Tracking (No Code Required)</h2>
+      <p>Developer only installs the script tag. Buttons and actions auto-track into UI-configured tags:</p>
+      <div class="products-grid" style="margin-top: 16px;">
+        <div class="product">
+          <h3>Smart Fitness Band</h3>
+          <p class="price">$79.99</p>
+          <button class="btn" data-markov-track="view_item" data-markov-item="band-03" data-markov-price="79.99">
+            Auto-Track View (Data-Attr)
+          </button>
+          <button class="btn btn-primary" data-markov-track="add_to_cart" data-markov-item="band-03" data-markov-price="79.99">
+            Auto-Track Cart (Data-Attr)
+          </button>
+        </div>
+        <div class="product">
+          <h3>Newsletter Subscription</h3>
+          <p class="price">Free Updates</p>
+          <button class="btn btn-success" data-markov-track="newsletter_signup" data-markov-tier="pro">
+            Subscribe (Auto-Triggers Webhook in UI)
+          </button>
+        </div>
       </div>
     </section>
 
     <section class="card">
-      <h2>3. Live End-to-End Audit Log</h2>
+      <h2>3. End-to-End Audit Terminal</h2>
       <div class="audit-controls">
-        <button class="btn btn-sm" onclick="queryBackendEvents()">Refresh Ingested DB Events</button>
+        <button class="btn btn-sm" onclick="queryBackendEvents()">Query Ingested Events</button>
         <button class="btn btn-sm btn-danger" onclick="clearAuditLog()">Clear Display</button>
       </div>
       <div class="audit-terminal" id="auditLog"></div>
