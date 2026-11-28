@@ -48,11 +48,24 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         config.max_storage_bytes,
     ));
 
+    let kafka_producer = if let Some(brokers) = &config.kafka_brokers {
+        match markov_collector::KafkaEventProducer::connect(brokers, &config.kafka_topic).await {
+            Ok(p) => Some(Arc::new(p)),
+            Err(e) => {
+                tracing::warn!(error = %e, "Failed connecting to Kafka, falling back to local buffer");
+                None
+            }
+        }
+    } else {
+        None
+    };
+
     let state = AppState {
         buffer,
         repo: event_repo,
         metadata: meta_repo,
         anonymizer,
+        kafka_producer,
     };
 
     let cors = CorsLayer::new()

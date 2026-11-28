@@ -10,6 +10,8 @@ pub struct ServerConfig {
     pub mongo_db_name: String,
     pub salt_secret: String,
     pub max_storage_bytes: u64, // Default 1GB max limit
+    pub kafka_brokers: Option<String>,
+    pub kafka_topic: String,
 }
 
 impl ServerConfig {
@@ -33,6 +35,9 @@ impl ServerConfig {
                 .ok()
                 .and_then(|b| b.parse().ok())
                 .unwrap_or(1024 * 1024 * 1024), // 1 GB ceiling
+            kafka_brokers: env::var("MARKOV_KAFKA_BROKERS").ok(),
+            kafka_topic: env::var("MARKOV_KAFKA_TOPIC")
+                .unwrap_or_else(|_| "markov-events".into()),
         }
     }
 }

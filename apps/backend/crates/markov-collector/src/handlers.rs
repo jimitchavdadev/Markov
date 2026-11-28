@@ -22,6 +22,7 @@ pub struct AppState {
     pub repo: Arc<dyn EventRepository>,
     pub metadata: Arc<dyn MetadataRepository>,
     pub anonymizer: Arc<IpAnonymizer>,
+    pub kafka_producer: Option<Arc<crate::kafka_producer::KafkaEventProducer>>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -77,11 +78,16 @@ pub async fn collect(
         properties: payload.properties.unwrap_or_else(|| json!({})),
     };
 
+    if let Some(kafka) = &state.kafka_producer {
+        kafka.produce(&event);
+        return (StatusCode::ACCEPTED, Json(json!({ "status": "queued", "stream": "kafka" }))).into_response();
+    }
+
     if state.buffer.push(event).await.is_err() {
         return (StatusCode::SERVICE_UNAVAILABLE, "Buffer full").into_response();
     }
 
-    (StatusCode::ACCEPTED, Json(json!({ "status": "queued" }))).into_response()
+    (StatusCode::ACCEPTED, Json(json!({ "status": "queued", "stream": "memory" }))).into_response()
 }
 
 pub async fn query_events(
