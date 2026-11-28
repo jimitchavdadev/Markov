@@ -1,0 +1,15 @@
+{
+  "name": "@markov/sdk",
+  "version": "0.1.0",
+  "description": "Hyperfast, auditable, type-safe web analytics and tag tracker",
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "bun build ./src/index.ts --outdir ./dist",
+    "typecheck": "bun build ./src/index.ts --outdir ./dist --no-bundle"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0"
+  }
+}

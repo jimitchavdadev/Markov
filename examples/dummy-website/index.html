@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Markov Store — Live Demo & SDK Audit Harness</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <div class="logo">⚡ Markov Store Demo</div>
+    <div class="status-badge" id="backendStatus">Connecting...</div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>1. Consent & Privacy Controls (Method 2 Middleware)</h2>
+      <p>Toggle consent states to audit client-side consent guard behavior:</p>
+      <div class="toggles">
+        <label><input type="checkbox" id="consentAnalytics" checked /> Analytics Storage</label>
+        <label><input type="checkbox" id="consentAds" checked /> Ad Personalization</label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. Interactive Event Generator (Method 1 Contracts)</h2>
+      <div class="products-grid">
+        <div class="product">
+          <h3>Ultralight Runner Shoes</h3>
+          <p class="price">$129.99</p>
+          <button class="btn" onclick="trackProductView('shoe-01', 129.99)">View Product</button>
+          <button class="btn btn-primary" onclick="trackAddToCart('shoe-01', 129.99)">Add to Cart</button>
+        </div>
+        <div class="product">
+          <h3>Noise-Canceling Pro Buds</h3>
+          <p class="price">$199.99</p>
+          <button class="btn" onclick="trackProductView('buds-02', 199.99)">View Product</button>
+          <button class="btn btn-primary" onclick="trackAddToCart('buds-02', 199.99)">Add to Cart</button>
+        </div>
+      </div>
+      <div class="checkout-box">
+        <button class="btn btn-success" onclick="trackCheckout()">Simulate Checkout Completed ($329.98)</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>3. Live End-to-End Audit Log</h2>
+      <div class="audit-controls">
+        <button class="btn btn-sm" onclick="queryBackendEvents()">Refresh Ingested DB Events</button>
+        <button class="btn btn-sm btn-danger" onclick="clearAuditLog()">Clear Display</button>
+      </div>
+      <div class="audit-terminal" id="auditLog"></div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
