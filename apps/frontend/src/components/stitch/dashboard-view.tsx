@@ -15,6 +15,7 @@ export function StitchDashboardView() {
   const [velocity, setVelocity] = useState(28420);
   const [filterText, setFilterText] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -55,10 +56,17 @@ export function StitchDashboardView() {
 
   return (
     <div className="bg-surface font-body-default text-body-default text-on-surface antialiased min-h-screen">
-      <StitchSidebar />
-      <div className="ml-72 flex flex-col min-h-screen">
-        <StitchHeader isStreamRunning={isStreamRunning} velocity={velocity} />
-        <main className="mt-14 p-space-md bg-surface flex flex-col gap-space-md">
+      <StitchSidebar
+        isOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
+      />
+      <div className="md:ml-72 flex flex-col min-h-screen">
+        <StitchHeader
+          isStreamRunning={isStreamRunning}
+          velocity={velocity}
+          onToggleSidebar={() => setIsSidebarOpen((prev) => !prev)}
+        />
+        <main className="mt-14 p-space-sm md:p-space-md bg-surface flex flex-col gap-space-md max-w-full overflow-hidden">
           <StitchStatHighlights velocity={velocity} />
           <StitchThroughputChart />
           <StitchFilterBar
@@ -67,7 +75,7 @@ export function StitchDashboardView() {
             isStreamRunning={isStreamRunning}
             onToggleStream={() => setIsStreamRunning((prev) => !prev)}
           />
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-md items-start">
+          <div className="grid grid-cols-1 xl:grid-cols-12 gap-space-md items-start">
             <StitchIngestionTable
               events={filteredEvents}
               selectedIndex={safeIndex}

@@ -19,8 +19,8 @@ export function StitchEventInspector({ event }: EventInspectorProps) {
   };
 
   return (
-    <div className="lg:col-span-5 flex flex-col gap-space-md">
-      <div className="bg-surface-container-low p-space-md rounded shadow-sm">
+    <div className="xl:col-span-5 flex flex-col gap-space-md w-full">
+      <div className="bg-surface-container-low p-space-sm md:p-space-md rounded shadow-sm border border-surface-container">
         <div className="flex items-center justify-between pb-space-sm mb-space-sm border-b border-surface-container">
           <div className="flex items-center gap-space-xs">
             <span className="material-symbols-outlined text-[18px] text-tertiary">
@@ -36,43 +36,63 @@ export function StitchEventInspector({ event }: EventInspectorProps) {
         </div>
 
         {/* Ingestion Pipeline Metadata Grid */}
-        <div className="grid grid-cols-2 gap-space-xs mb-space-md">
-          <div className="bg-surface-container p-space-xs rounded">
-            <span className="font-label-caps text-label-caps text-on-surface-variant uppercase block">
-              Kafka/Redpanda Broker
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-xs mb-space-md">
+          <div className="bg-surface-container p-space-xs sm:p-space-sm rounded">
+            <span className="font-label-caps text-label-caps text-on-surface-variant uppercase block mb-0.5">
+              Kafka Broker
             </span>
-            <span className="font-code-default text-code-default text-on-surface font-medium truncate block">
-              {event.broker}
+            <span className="font-code-default text-code-default text-on-surface font-medium block">
+              {event.broker.split("•")[0]?.trim() || event.broker}
             </span>
+            {event.broker.includes("•") && (
+              <span className="font-code-compact text-code-compact text-on-surface-variant font-mono block">
+                {event.broker.split("•")[1]?.trim()}
+              </span>
+            )}
           </div>
-          <div className="bg-surface-container p-space-xs rounded">
-            <span className="font-label-caps text-label-caps text-on-surface-variant uppercase block">
+          <div className="bg-surface-container p-space-xs sm:p-space-sm rounded">
+            <span className="font-label-caps text-label-caps text-on-surface-variant uppercase block mb-0.5">
               Ingest Latency
             </span>
-            <span className="font-code-default text-code-default text-primary font-medium truncate block">
-              {event.latency}
+            <span className="font-code-default text-code-default text-primary font-medium block">
+              {event.latency.split("(")[0]?.trim() || event.latency}
             </span>
+            {event.latency.includes("(") && (
+              <span className="font-code-compact text-code-compact text-on-surface-variant block">
+                {event.latency.split("(")[1]?.replace(")", "").trim()}
+              </span>
+            )}
           </div>
-          <div className="bg-surface-container p-space-xs rounded">
-            <span className="font-label-caps text-label-caps text-on-surface-variant uppercase block">
+          <div className="bg-surface-container p-space-xs sm:p-space-sm rounded">
+            <span className="font-label-caps text-label-caps text-on-surface-variant uppercase block mb-0.5">
               Origin Geolocation
             </span>
-            <span className="font-code-default text-code-default text-on-surface font-medium truncate block">
-              {event.geo}
+            <span className="font-code-default text-code-default text-on-surface font-medium block">
+              {event.geo.split("•")[0]?.trim() || event.geo}
             </span>
+            {event.geo.includes("•") && (
+              <span className="font-code-compact text-code-compact text-on-surface-variant block">
+                Region: {event.geo.split("•")[1]?.trim()}
+              </span>
+            )}
           </div>
-          <div className="bg-surface-container p-space-xs rounded">
-            <span className="font-label-caps text-label-caps text-on-surface-variant uppercase block">
+          <div className="bg-surface-container p-space-xs sm:p-space-sm rounded">
+            <span className="font-label-caps text-label-caps text-on-surface-variant uppercase block mb-0.5">
               Schema Validation
             </span>
-            <span className="font-code-default text-code-default text-primary font-medium truncate block">
-              {event.schemaValidation}
+            <span className="font-code-default text-code-default text-primary font-medium block">
+              {event.schemaValidation.split("[")[0]?.trim() || event.schemaValidation}
             </span>
+            {event.schemaValidation.includes("[") && (
+              <span className="font-code-compact text-code-compact text-on-surface-variant block">
+                {event.schemaValidation.split("[")[1]?.replace("]", "").trim()}
+              </span>
+            )}
           </div>
         </div>
 
         {/* Cryptographic Privacy Inspector Panel */}
-        <div className="bg-surface-container p-space-sm rounded mb-space-md">
+        <div className="bg-surface-container p-space-sm rounded mb-space-md border border-surface-container">
           <div className="flex items-center justify-between mb-1.5">
             <div className="flex items-center gap-1">
               <span className="material-symbols-outlined text-[16px] text-primary">
@@ -82,52 +102,52 @@ export function StitchEventInspector({ event }: EventInspectorProps) {
                 Cryptographic Salt Breakdown
               </span>
             </div>
-            <span className="font-code-compact text-code-compact text-on-surface-variant">
-              Zero-IP Compliant
+            <span className="font-code-compact text-code-compact text-on-surface-variant whitespace-nowrap">
+              Zero-IP
             </span>
           </div>
-          <div className="bg-surface-container-lowest p-space-xs rounded font-code-compact text-code-compact flex flex-col gap-1">
-            <div className="flex items-center justify-between text-on-surface-variant">
-              <span>Client Raw IP:</span>
+          <div className="bg-surface-container-lowest p-space-xs rounded font-code-compact text-code-compact flex flex-col gap-1 border border-surface-container">
+            <div className="flex items-center justify-between text-on-surface-variant gap-1">
+              <span className="whitespace-nowrap">Raw IP:</span>
               <span className="text-error line-through">{event.rawIp}</span>
-              <span className="text-on-surface-variant">→ [Purged from RAM]</span>
+              <span className="text-on-surface-variant truncate">→ [Purged]</span>
             </div>
-            <div className="flex items-center justify-between text-on-surface-variant">
-              <span>Daily Ephemeral Salt:</span>
-              <span className="text-secondary font-mono">{event.ephemeralSalt}</span>
+            <div className="flex items-center justify-between text-on-surface-variant gap-1">
+              <span className="whitespace-nowrap">Daily Salt:</span>
+              <span className="text-secondary font-mono truncate">{event.ephemeralSalt}</span>
             </div>
-            <div className="flex items-center justify-between text-primary">
-              <span>Derived Hash:</span>
-              <span className="font-mono font-medium">{event.derivedHash}</span>
+            <div className="flex items-center justify-between text-primary gap-1">
+              <span className="whitespace-nowrap">Derived Hash:</span>
+              <span className="font-mono font-medium truncate">{event.derivedHash}</span>
             </div>
           </div>
           <div className="mt-2 text-on-surface-variant font-code-compact text-code-compact flex items-center gap-1">
-            <span className="material-symbols-outlined text-[14px] text-primary">
+            <span className="material-symbols-outlined text-[14px] text-primary shrink-0">
               check_circle
             </span>
-            Guaranteed impossible to reverse engineer client IP once salt rotates in 22h.
+            <span>Zero-IP guaranteed once salt rotates in 22h.</span>
           </div>
         </div>
 
         {/* Dispatched Destination Targets */}
         <div className="mb-space-md">
           <span className="font-label-caps text-label-caps text-on-surface-variant uppercase block mb-space-xs">
-            Server-Side Dispatched Destinations
+            Server-Side Destinations
           </span>
           <div className="flex flex-col gap-1">
             {event.destinations.map((dest, i) => (
               <div
                 key={i}
-                className="flex items-center justify-between bg-surface-container px-space-sm py-1.5 rounded"
+                className="flex items-center justify-between bg-surface-container px-space-sm py-1.5 rounded gap-2"
               >
-                <div className="flex items-center gap-space-xs">
+                <div className="flex items-center gap-space-xs truncate">
                   <span
-                    className={`w-1.5 h-1.5 rounded-full ${
+                    className={`w-1.5 h-1.5 rounded-full shrink-0 ${
                       dest.isFiltered ? "bg-error" : "bg-primary"
                     }`}
                   />
                   <span
-                    className={`font-body-default text-body-default font-medium ${
+                    className={`font-body-default text-body-default font-medium truncate ${
                       dest.isFiltered ? "text-on-surface-variant" : "text-on-surface"
                     }`}
                   >
@@ -135,7 +155,7 @@ export function StitchEventInspector({ event }: EventInspectorProps) {
                   </span>
                 </div>
                 <span
-                  className={`font-code-compact text-code-compact ${
+                  className={`font-code-compact text-code-compact shrink-0 font-mono ${
                     dest.isFiltered ? "text-error" : "text-tertiary"
                   }`}
                 >
@@ -150,7 +170,7 @@ export function StitchEventInspector({ event }: EventInspectorProps) {
         <div>
           <div className="flex items-center justify-between mb-1">
             <span className="font-label-caps text-label-caps text-on-surface-variant uppercase">
-              Sanitized Event Payload (JSON)
+              Payload (JSON)
             </span>
             <button
               onClick={handleCopy}
@@ -162,8 +182,8 @@ export function StitchEventInspector({ event }: EventInspectorProps) {
               {copied ? "Copied!" : "Copy"}
             </button>
           </div>
-          <div className="bg-surface-container-lowest p-space-sm rounded overflow-x-auto max-h-72">
-            <pre className="font-code-compact text-code-compact text-on-surface leading-relaxed">
+          <div className="bg-surface-container-lowest p-space-sm rounded overflow-x-auto max-h-56 border border-surface-container">
+            <pre className="font-code-compact text-code-compact text-on-surface leading-relaxed font-mono">
               {JSON.stringify(event.rawPayload, null, 2)}
             </pre>
           </div>
