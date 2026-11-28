@@ -14,7 +14,12 @@ Welcome to Markov — the hyperfast, lightweight, and secure replacement for GA4
 3. **Endpoint Protection**: Multi-tenant site scoping, token-based auth, rate limiting on ingestion, daily salted IP hashing, zero PII storage.
 4. **Automated Security Audit**: Must pass `python3 scripts/security_audit.py` with 0 security risks.
 
-## 3. Hard Non-Negotiable Constraints
+## 3. Empirical Research Directives
+- Use the `comprehensive-researcher` skill for all architectural choices, API investigations, and dependency vetting.
+- Verify library signatures directly against official documentation (`docs.rs`, Next.js docs).
+- Zero hallucination or synthetic filler: empirical verification takes precedence over intuition.
+
+## 4. Hard Non-Negotiable Constraints
 1. **Max 200 Lines Per File**: No file may exceed 200 lines. Check: `python3 scripts/check_loc.py`.
 2. **Zero Warnings & Zero Errors**: All builds, clippy passes, and audits must be completely clean.
 3. **Protected Main Branch**:
@@ -22,13 +27,13 @@ Welcome to Markov — the hyperfast, lightweight, and secure replacement for GA4
    - `staging` is the primary integration branch.
    - Features in `feat/<name>`, bugs in `fix/<name>`.
 
-## 4. Verification Workflow
+## 5. Verification Workflow
 Run the universal quality & security gate before and after any change or merge:
 ```bash
 ./scripts/verify.sh
 ```
 
-## 5. Domain Rules
+## 6. Domain Rules
 Detailed rules in `.agents/rules/`:
 - `01-architecture.md`: System design, backend compute authority, pluggable storage.
 - `02-rust-backend.md`: SeaORM, repository traits, Tokio async, zero-copy, zero panics.

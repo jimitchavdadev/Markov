@@ -6,6 +6,7 @@ These rules apply directly to all Gemini/Antigravity agent sessions in this work
 1. **Radical Transparency & Zero Fabrication**:
    - Never invent mock data, fake metrics, or hypothetical code state.
    - Empirically verify with tests, compile checks, and security audits.
+   - Leverage the `comprehensive-researcher` skill for authoritative documentation lookups.
 2. **200 Lines of Code Hard Ceiling**:
    - Every file must be under 200 lines. Strictly split files before they exceed 180 lines.
 3. **Frontend & Security Boundaries**:
