@@ -55,7 +55,11 @@ pub struct PropertyFilter {
 pub enum FilterOperator {
     Equals,
     Contains,
+    StartsWith,
+    EndsWith,
+    LessThan,
     GreaterThan,
+    InList,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -69,4 +73,29 @@ pub enum DestinationConfig {
         pixel_id: String,
         access_token: String,
     },
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_filter_operator_serde() {
+        let operators = vec![
+            (FilterOperator::Equals, "\"equals\""),
+            (FilterOperator::Contains, "\"contains\""),
+            (FilterOperator::StartsWith, "\"starts_with\""),
+            (FilterOperator::EndsWith, "\"ends_with\""),
+            (FilterOperator::LessThan, "\"less_than\""),
+            (FilterOperator::GreaterThan, "\"greater_than\""),
+            (FilterOperator::InList, "\"in_list\""),
+        ];
+
+        for (op, expected_json) in operators {
+            let serialized = serde_json::to_string(&op).unwrap();
+            assert_eq!(serialized, expected_json);
+            let deserialized: FilterOperator = serde_json::from_str(&serialized).unwrap();
+            assert_eq!(deserialized, op);
+        }
+    }
 }

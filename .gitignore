@@ -53,3 +53,4 @@ tmp/
 temp/
 .turbo/
 .cache/
+tsconfig.tsbuildinfo

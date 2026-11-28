@@ -26,10 +26,9 @@ echo "=== [4/5] Checking Frontend Next.js (if present) ==="
 if [ -f "package.json" ] || [ -f "apps/frontend/package.json" ]; then
     echo "Running frontend lint and typecheck..."
     if command -v pnpm &>/dev/null; then
-        pnpm lint
-        pnpm typecheck || true
+        pnpm -r run typecheck
     else
-        npm run lint
+        npm run typecheck
     fi
 else
     echo "No package.json detected yet. Skipping Frontend check."

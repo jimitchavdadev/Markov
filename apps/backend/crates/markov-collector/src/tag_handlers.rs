@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 use uuid::Uuid;
 
-use markov_core::models::{DestinationConfig, TagDefinition, TriggerRule};
+use markov_core::models::{DestinationConfig, PropertyFilter, TagDefinition, TriggerRule};
 use crate::handlers::{AppState, QueryParams};
 
 #[derive(Debug, Deserialize, Serialize)]
@@ -20,6 +20,7 @@ pub struct TagPayload {
     pub trigger_event: String,
     pub destination_type: String,
     pub endpoint_url: Option<String>,
+    pub property_filters: Option<Vec<PropertyFilter>>,
 }
 
 pub async fn list_tags(
@@ -55,7 +56,7 @@ pub async fn save_tag(
         enabled: payload.enabled.unwrap_or(true),
         trigger: TriggerRule {
             event_name: Some(payload.trigger_event),
-            property_filters: vec![],
+            property_filters: payload.property_filters.unwrap_or_default(),
         },
         destination,
     };

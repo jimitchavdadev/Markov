@@ -1,9 +1,13 @@
 {
   "name": "markov-workspace",
   "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
   "scripts": {
-    "lint": "bun --filter \"*\" run lint 2>/dev/null || true",
-    "typecheck": "bun --filter \"*\" run typecheck 2>/dev/null || true",
-    "build": "bun --filter \"*\" run build 2>/dev/null || true"
+    "lint": "pnpm -r run lint 2>/dev/null || true",
+    "typecheck": "pnpm -r run typecheck",
+    "build": "pnpm -r run build"
   }
 }

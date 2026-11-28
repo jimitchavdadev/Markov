@@ -1,4 +1,4 @@
-import { ConsentState, EventContext, Middleware } from './types';
+import { ConsentState, Middleware } from './types';
 import { enqueueOffline, setupOfflineFlush } from './offline-queue';
 
 export function consentGuard(getConsent: () => ConsentState): Middleware {
@@ -12,6 +12,16 @@ export function consentGuard(getConsent: () => ConsentState): Middleware {
         }
         return;
       }
+
+      if (!context.event.properties) {
+        context.event.properties = {};
+      }
+      (context.event.properties as Record<string, unknown>).consent = {
+        ad_storage: Boolean(consent.ad_storage),
+        ad_user_data: Boolean(consent.ad_user_data ?? consent.ad_storage),
+        ad_personalization: Boolean(consent.ad_personalization ?? consent.ad_storage),
+        analytics_storage: true,
+      };
     } catch {
       // Fallback: don't drop on consent check error
     }
@@ -91,7 +101,7 @@ export function beaconTransport(endpoint: string): Middleware {
         }
       }
     } catch {
-      // Fallback to fetch if sendBeacon throws
+      // Fallback
     }
 
     try {

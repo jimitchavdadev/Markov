@@ -5,6 +5,7 @@ import { StitchSidebar } from "../stitch/sidebar";
 import { StitchHeader } from "../stitch/header";
 import { LookerHeader } from "./looker-header";
 import { NlQueryBar } from "./nl-query-bar";
+import { DynamicTileCard } from "./dynamic-tile-card";
 import { LookerKpiTiles } from "./looker-kpi-tiles";
 import { LookerChartsGrid } from "./looker-charts-grid";
 import { LookerTableTile } from "./looker-table-tile";
@@ -66,6 +67,21 @@ export function LookerView() {
               <NlQueryBar
                 onAddTile={(res) => setDynamicTiles((prev) => [res, ...prev])}
               />
+
+              {dynamicTiles.length > 0 && (
+                <div className="flex flex-col gap-space-sm mb-space-md">
+                  {dynamicTiles.map((tile, idx) => (
+                    <DynamicTileCard
+                      key={idx}
+                      tile={tile}
+                      onDismiss={() =>
+                        setDynamicTiles((prev) => prev.filter((_, i) => i !== idx))
+                      }
+                    />
+                  ))}
+                </div>
+              )}
+
               <LookerKpiTiles
                 onDrillDown={(title) => setDrillModal({ isOpen: true, title })}
               />
