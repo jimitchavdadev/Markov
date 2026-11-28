@@ -27,9 +27,11 @@ This document tracks the current development state, architectural decisions, com
 - **Data Collection SDK (`@markov/sdk`)**:
   - Method 1: Contract-driven, compile-time typed event autocompletion (`markov.track<'checkout'>()`).
   - Method 2: Composable, deterministic middleware pipeline (`consentGuard`, `piiScrubber`, `debugLogger`, `beaconTransport`).
+- **Cross-Platform Desktop Application (`apps/desktop`)**:
+  - Built with Electron + TypeScript with strict security boundaries (`contextIsolation: true`, `sandbox: true`, `nodeIntegration: false`).
+  - Reusable presentation component library pattern (Tailwind + Radix primitives) for shared code reuse with Next.js web application.
 - **Frontend & Shared UI Standards**:
   - Next.js App Router presentation layer. Zero direct DB access.
-  - Reusable component library pattern (Tailwind + Radix primitives) for shared code reuse with the upcoming cross-platform Electron desktop app.
 - **Security & Privacy**:
   - Cryptographic daily salted IP hashing (`blake3`). Zero raw IP or PII storage.
   - Multi-tenant `site_id` scoping on every endpoint.
@@ -49,6 +51,7 @@ This document tracks the current development state, architectural decisions, com
 - [x] Implemented TypeScript client SDK with Method 1 + Method 2 synergy (`packages/tracker`).
 - [x] Implemented interactive test dummy website (`examples/dummy-website/`).
 - [x] Ran automated end-to-end integration tests (`scripts/test_db_integration.py`) verifying both PostgreSQL and MongoDB data persistence and `< 1GB` storage limits.
+- [x] Created cross-platform desktop application (`apps/desktop/`) with secure Electron IPC bridge and shared UI design system.
 - [x] Updated agent rules and instructions for shared UI component library.
 
 ---
@@ -59,5 +62,4 @@ This document tracks the current development state, architectural decisions, com
 ---
 
 ## 5. Next Immediate Roadmap
-- [ ] **Cross-Platform Electron Desktop App**: Create desktop app reusing Next.js / shared UI components.
 - [ ] **Markov Studio Next.js Frontend**: Presentation-only analytical dashboards and tag manager visual interface.

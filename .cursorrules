@@ -23,5 +23,5 @@ You are an expert systems engineer and frontend architect working on Markov (GA4
 
 ## Architecture
 - Backend: Rust, Axum, Tokio, SeaORM for SQL metadata, pluggable NoSQL traits, ClickHouse OLAP.
-- Frontend: Next.js App Router, TypeScript strict, Tailwind CSS (Presentation ONLY, zero direct DB access).
+- Frontend & Desktop: Next.js App Router & Electron desktop app sharing reusable UI component library (Tailwind + Radix primitives, presentation ONLY, zero direct DB access).
 - Client SDK: Vanilla TypeScript, <3KB bundle, Web Worker / Server-side tag execution.

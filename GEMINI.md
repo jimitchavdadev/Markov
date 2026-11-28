@@ -33,7 +33,7 @@ These rules apply directly to all Gemini/Antigravity agent sessions in this work
 
 ## Tech Stack Principles
 - **Rust Backend**: Idiomatic async Tokio + Axum, SeaORM, pluggable NoSQL traits, `#![deny(warnings)]`.
-- **Next.js Frontend**: React Server Components by default; `"use client"` only for interactivity.
+- **Next.js & Desktop**: React Server Components by default; `"use client"` only for interactivity. Shared UI component library (Tailwind + Radix primitives) for cross-platform reuse across Next.js and Electron desktop app.
 - **Cybersecurity**: Automated auditing via `scripts/security_audit.py`.
 
 ## Quality Gate Command
