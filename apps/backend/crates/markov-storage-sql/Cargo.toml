@@ -1,0 +1,16 @@
+[package]
+name = "markov-storage-sql"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+markov-core = { workspace = true }
+sea-orm = { workspace = true }
+tokio = { workspace = true }
+async-trait = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+uuid = { workspace = true }
+chrono = { workspace = true }
+tracing = { workspace = true }

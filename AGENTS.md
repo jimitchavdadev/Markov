@@ -9,13 +9,14 @@ Welcome to Markov — the hyperfast, lightweight, and secure replacement for GA4
 
 ## 2. Project Mission & Tech Stack
 - **Product**: "Markov" — modern web analytics and edge tag management.
-- **Backend Compute Authority**: Rust (Axum, Tokio, SeaORM for relational metadata, pluggable Repository traits for NoSQL/ClickHouse OLAP).
+- **Backend Compute Authority**: Rust (Axum, Tokio, SeaORM for relational metadata, pluggable Repository traits for NoSQL/ClickHouse/MongoDB).
 - **Frontend Presentation Layer**: Next.js App Router (React 19 Server Components, TypeScript, Tailwind CSS). Strictly presentation only — ZERO direct database access.
-- **Tracker**: Ultra-lightweight client SDK (<3KB) with optional Web Worker / Server-side evaluation.
+- **Shared UI Library**: Modular component architecture (Tailwind + Radix primitives) designed for shared reuse across Next.js and upcoming cross-platform Electron desktop app.
+- **Tracker**: Ultra-lightweight client SDK (<3KB) with Method 1 (Contracts) and Method 2 (Middlewares).
 
 ## 3. Security & Database Standards
 1. **Frontend Isolation**: Frontend NEVER talks directly to any database. All data aggregation, metric calculations, and tag processing occur exclusively on the backend.
-2. **Pluggable ORM & Storage**: Use SeaORM for SQL metadata and strongly typed repository traits (`EventStore`) for NoSQL/OLAP. Zero raw SQL/NoSQL queries allowed.
+2. **Pluggable ORM & Storage**: Use SeaORM for SQL metadata and strongly typed repository traits (`EventRepository`) for NoSQL/MongoDB/OLAP. Zero raw SQL/NoSQL queries allowed.
 3. **Endpoint Protection**: Multi-tenant site scoping, token-based auth, rate limiting on ingestion, daily salted IP hashing, zero PII storage.
 4. **Automated Security Audit**: Must pass `python3 scripts/security_audit.py` with 0 security risks.
 
@@ -37,7 +38,7 @@ Run the universal quality & security gate before and after any change or merge:
 Detailed rules in `.agents/rules/`:
 - `01-architecture.md`: System design, backend compute authority, pluggable storage.
 - `02-rust-backend.md`: SeaORM, repository traits, Tokio async, zero-copy, zero panics.
-- `03-frontend-nextjs.md`: Presentation-only RSC, zero DB drivers, Tailwind, CSP.
+- `03-frontend-nextjs.md`: Presentation-only RSC, shared UI component library, zero DB drivers.
 - `04-git-branching.md`: Strict branch rules, merge protocol, bugfix isolation.
 - `05-code-quality.md`: 200 LOC ceiling, modular design, clean abstractions.
 - `06-security-standards.md`: Zero-trust security, tenant isolation, anti-theft, IP hashing.

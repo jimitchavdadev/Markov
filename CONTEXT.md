@@ -18,41 +18,46 @@ This document tracks the current development state, architectural decisions, com
 ---
 
 ## 2. Master Architecture & Decisions
-- **Backend**: Rust (Axum, Tokio). Authority on all compute, sessionization, and metrics.
-- **Database Abstraction**:
-  - Relational Metadata: **SeaORM** (async ORM for Postgres, MySQL, SQLite).
-  - OLAP / NoSQL Events: Pluggable repository traits (`EventStore`, `AnalyticsStore`) supporting ClickHouse, MongoDB, and DuckDB.
-  - Zero raw SQL/NoSQL queries.
-- **Frontend**: Next.js App Router (React 19 Server Components, Tailwind CSS, TanStack Table).
-  - Presentation layer ONLY. Zero direct DB queries or drivers in `apps/frontend`.
+- **Backend Compute Authority**: Rust (Axum, Tokio). Authority on all compute, sessionization, and metrics.
+- **Pluggable Polyglot Database Abstraction**:
+  - Relational SQL: **SeaORM** for PostgreSQL & SQLite.
+  - NoSQL / Document: **MongoDB** driver with capped collections and 30-day TTL index.
+  - Storage Limit: Strictly guarded to ensure database size remains `< 1GB`.
+  - Swappable dynamically via `MARKOV_DB_TYPE=sql | mongo`. Zero code modification required.
+- **Data Collection SDK (`@markov/sdk`)**:
+  - Method 1: Contract-driven, compile-time typed event autocompletion (`markov.track<'checkout'>()`).
+  - Method 2: Composable, deterministic middleware pipeline (`consentGuard`, `piiScrubber`, `debugLogger`, `beaconTransport`).
+- **Frontend & Shared UI Standards**:
+  - Next.js App Router presentation layer. Zero direct DB access.
+  - Reusable component library pattern (Tailwind + Radix primitives) for shared code reuse with the upcoming cross-platform Electron desktop app.
 - **Security & Privacy**:
-  - Cryptographic daily salted IP hashing (`blake3`/`sha256`). Zero raw IP or PII storage.
+  - Cryptographic daily salted IP hashing (`blake3`). Zero raw IP or PII storage.
   - Multi-tenant `site_id` scoping on every endpoint.
   - Rate limiting (token bucket) on public ingestion endpoints.
-  - Constant-time token verification for admin/query APIs.
 
 ---
 
 ## 3. Progress & Completed Milestones
 - [x] Initialized Git repository with protected `main` and active `staging` branches.
 - [x] Created public GitHub repository: [github.com/jimitchavdadev/Markov](https://github.com/jimitchavdadev/Markov).
-- [x] Implemented automated verification tooling (`scripts/check_loc.py`, `scripts/verify.sh`, `scripts/pre-commit`).
-- [x] Implemented automated cybersecurity scanner (`scripts/security_audit.py`).
-- [x] Created agent rules in `.agents/rules/` (`01` through `06`).
-- [x] Installed specialized agent skills (`verify-quality`, `git-workflow-manager`, `rust-backend-architect`, `nextjs-analytics-ui`, `cybersecurity-auditor`, `comprehensive-researcher`, `web-research-engine`).
-- [x] Created zero-dependency empirical research tool (`scripts/research_tool.py`).
-- [x] Completed deep technical research on GTM Standard vs. GTM 360 mechanics, limits, and pricing.
+- [x] Implemented automated verification tooling (`scripts/check_loc.py`, `scripts/verify.sh`, `scripts/pre-commit`, `scripts/security_audit.py`).
+- [x] Implemented Rust core domain types and repository traits (`apps/backend/crates/markov-core`).
+- [x] Implemented SeaORM SQL storage provider with migrations (`apps/backend/crates/markov-storage-sql`).
+- [x] Implemented MongoDB NoSQL storage provider with `< 1GB` retention guard (`apps/backend/crates/markov-storage-mongo`).
+- [x] Implemented server-side tag evaluation and webhook dispatcher (`apps/backend/crates/markov-tag-engine`).
+- [x] Implemented high-concurrency Axum collector service (`apps/backend/crates/markov-collector`).
+- [x] Implemented TypeScript client SDK with Method 1 + Method 2 synergy (`packages/tracker`).
+- [x] Implemented interactive test dummy website (`examples/dummy-website/`).
+- [x] Ran automated end-to-end integration tests (`scripts/test_db_integration.py`) verifying both PostgreSQL and MongoDB data persistence and `< 1GB` storage limits.
+- [x] Updated agent rules and instructions for shared UI component library.
 
 ---
 
 ## 4. Empirical Research Archive
 - **GTM Deep Dive**: [docs/research/gtm-analysis.md](file:///home/zoro/Projects/Markov/docs/research/gtm-analysis.md)
-  - Breakdown of `gtm.js` vs Server-Side GTM, Consent Mode v2, Tag Zones, 200 KB container limits, $100k+ 360 pricing, and architectural flaws exploited by Markov.
 
 ---
 
 ## 5. Next Immediate Roadmap
-- [ ] **Phase 1**: Scaffold Monorepo (`apps/backend` Cargo workspace, `apps/frontend` Next.js, `packages/tracker` sub-3KB SDK).
-- [ ] **Phase 2**: Rust Ingestion Collector & Event Buffer with SeaORM + ClickHouse traits.
-- [ ] **Phase 3**: Server-Side Tag Evaluation Engine (Triggers, Variables, Conversions).
-- [ ] **Phase 4**: Next.js Analytics Dashboard (Streaming RSC, real-time views).
+- [ ] **Cross-Platform Electron Desktop App**: Create desktop app reusing Next.js / shared UI components.
+- [ ] **Markov Studio Next.js Frontend**: Presentation-only analytical dashboards and tag manager visual interface.
