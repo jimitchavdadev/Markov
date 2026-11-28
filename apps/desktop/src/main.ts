@@ -11,7 +11,7 @@ function createWindow(): void {
     minWidth: 900,
     minHeight: 600,
     title: 'Markov Desktop Studio',
-    backgroundColor: '#0f172a',
+    backgroundColor: '#090d16',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -20,8 +20,13 @@ function createWindow(): void {
     },
   });
 
-  const rendererPath = path.join(__dirname, '../renderer/index.html');
-  mainWindow.loadFile(rendererPath);
+  const studioUrl = process.env.MARKOV_STUDIO_URL;
+  if (studioUrl) {
+    mainWindow.loadURL(studioUrl);
+  } else {
+    const rendererPath = path.join(__dirname, '../renderer/index.html');
+    mainWindow.loadFile(rendererPath);
+  }
 
   mainWindow.on('closed', () => {
     mainWindow = null;

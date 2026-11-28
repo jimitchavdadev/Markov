@@ -52,6 +52,9 @@ This document tracks the current development state, architectural decisions, com
 - [x] Implemented interactive test dummy website (`examples/dummy-website/`).
 - [x] Ran automated end-to-end integration tests (`scripts/test_db_integration.py`) verifying both PostgreSQL and MongoDB data persistence and `< 1GB` storage limits.
 - [x] Created cross-platform desktop application (`apps/desktop/`) with secure Electron IPC bridge and shared UI design system.
+- [x] Implemented shared UI component library (`packages/ui`) with modular components (MetricsCard, EventsTable, TagBadge, StatusPill, Terminal) reusable across web and desktop.
+- [x] Implemented Markov Studio Next.js presentation frontend (`apps/frontend/`) with React Server Components, zero DB drivers, consuming Rust backend APIs.
+- [x] Configured monorepo workspace linking tracker SDK, UI package, Next.js frontend, and Electron desktop app.
 - [x] Updated agent rules and instructions for shared UI component library.
 
 ---
@@ -62,4 +65,4 @@ This document tracks the current development state, architectural decisions, com
 ---
 
 ## 5. Next Immediate Roadmap
-- [ ] **Markov Studio Next.js Frontend**: Presentation-only analytical dashboards and tag manager visual interface.
+- [ ] User review and approval for merging `staging` to `main` when ready for initial public release.
