@@ -1,92 +1,49 @@
 <!DOCTYPE html>
-<html lang="en">
+<html class="dark" lang="en">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Markov Desktop Studio</title>
+  <title>Markov Desktop Studio (Electron)</title>
   <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: #334155;
-      --primary: #3b82f6;
-      --success: #10b981;
-      --danger: #ef4444;
-    }
     body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
+      margin: 0; background: #101319; color: #e1e2eb;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      padding: 24px;
+      padding: 32px; display: flex; flex-direction: column; gap: 20px;
     }
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-bottom: 20px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 24px;
-    }
-    .badge {
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      background: var(--border);
-    }
-    .badge-ok { background: #065f46; color: #34d399; }
-    .badge-err { background: #991b1b; color: #f87171; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 20px; }
-    .btn {
-      background: var(--primary);
-      color: white;
-      border: none;
-      padding: 8px 16px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-weight: 500;
-    }
-    .terminal {
-      background: #020617;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 12px;
-      height: 180px;
-      overflow-y: auto;
-      font-family: monospace;
-      font-size: 0.85rem;
-      margin-top: 12px;
-    }
+    .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #272a31; padding-bottom: 16px; }
+    .badge { padding: 4px 10px; border-radius: 4px; font-size: 11px; font-family: monospace; background: #1d2026; color: #4edea3; }
+    .card { background: #191c22; border: 1px solid #272a31; border-radius: 8px; padding: 20px; }
+    .btn { background: #10b981; color: #003824; font-weight: 600; padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; }
+    .btn-outline { background: #1d2026; color: #4cd7f6; border: 1px solid #272a31; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    pre { background: #0b0e14; border: 1px solid #272a31; border-radius: 6px; padding: 12px; font-family: monospace; font-size: 12px; height: 160px; overflow-y: auto; color: #bbcabf; }
   </style>
 </head>
 <body>
-  <header>
+  <div class="header">
     <div>
-      <h1 style="margin: 0; font-size: 1.5rem;">⚡ Markov Desktop Studio</h1>
-      <small style="color: var(--muted);">Cross-Platform Desktop Client (Electron + Shared UI)</small>
+      <h2 style="margin: 0; font-size: 1.25rem;">⚡ Markov Desktop Studio</h2>
+      <small style="color: #86948a;">Electron Native Runtime (JS/TS Architecture)</small>
     </div>
-    <div id="collectorStatus" class="badge">Connecting...</div>
-  </header>
+    <span id="electron-status" class="badge">Electron Bridge: Ready</span>
+  </div>
 
   <div class="grid">
     <div class="card">
-      <h3>System Environment</h3>
-      <p id="envInfo">Inspecting desktop environment...</p>
-      <button class="btn" onclick="checkSystem()">Refresh Status</button>
+      <h3 style="margin-top: 0;">Web Studio Connection</h3>
+      <p style="color: #bbcabf; font-size: 13px;">Target: <code>http://localhost:3000</code></p>
+      <button class="btn" onclick="connectStudio()">Launch Studio in Electron</button>
     </div>
     <div class="card">
-      <h3>Local Collector Connection</h3>
-      <p>Target: <code>http://localhost:8080</code></p>
-      <button class="btn" onclick="pingCollector()">Ping Local Engine</button>
+      <h3 style="margin-top: 0;">Collector Core Engine</h3>
+      <p style="color: #bbcabf; font-size: 13px;">Target: <code>http://localhost:8080</code></p>
+      <button class="btn btn-outline" onclick="pingCollector()">Ping Tokio Engine</button>
     </div>
   </div>
 
-  <div class="card" style="margin-top: 16px;">
-    <h3>IPC Diagnostics Console</h3>
-    <div class="terminal" id="consoleLog"></div>
+  <div class="card">
+    <h3 style="margin-top: 0;">Desktop Diagnostics Console</h3>
+    <pre id="consoleLog"></pre>
   </div>
 
   <script src="renderer.js"></script>

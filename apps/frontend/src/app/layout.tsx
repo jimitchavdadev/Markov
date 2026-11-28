@@ -9,20 +9,19 @@ export const metadata: Metadata = {
   description: "Hyperfast, secure GA4 and GTM self-hosted alternative",
 };
 
-export default async function RootLayout({ children }: { children: ReactNode }) {
-  const health = await fetchHealth();
-  const status = health.status === "online" ? "online" : "offline";
-
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className="dark">
-      <body className="bg-[#090d16] text-slate-100 min-h-screen flex flex-col antialiased">
-        <Navbar status={status} />
-        <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
-          {children}
-        </main>
-        <footer className="border-t border-slate-800/80 px-4 py-6 text-center text-xs text-slate-500">
-          Markov — Zero-PII, Cryptographically Salted IP Analytics & Edge Tag Engine.
-        </footer>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+          rel="stylesheet"
+        />
+      </head>
+      <body className="bg-surface font-body-default text-body-default text-on-surface antialiased min-h-screen">
+        {children}
       </body>
     </html>
   );
