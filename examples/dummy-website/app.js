@@ -7,12 +7,21 @@ let activeMode = 'dev';
 let consent = { analytics_storage: true, ad_storage: true };
 
 function switchMode(mode) {
-  activeMode = mode;
-  document.getElementById('btnDevMode').className = `mode-btn ${mode === 'dev' ? 'active' : ''}`;
-  document.getElementById('btnUiMode').className = `mode-btn ${mode === 'ui' ? 'active' : ''}`;
-  document.getElementById('devControls').style.display = mode === 'dev' ? 'block' : 'none';
-  document.getElementById('uiControls').style.display = mode === 'ui' ? 'block' : 'none';
-  logAudit('MODE', `Switched to ${mode === 'dev' ? 'Mode 1: Developer-First' : 'Mode 2: Classic UI Tag Manager'}`, 'log-client');
+  try {
+    activeMode = mode;
+    const btnDev = document.getElementById('btnDevMode');
+    const btnUi = document.getElementById('btnUiMode');
+    const devControls = document.getElementById('devControls');
+    const uiControls = document.getElementById('uiControls');
+
+    if (btnDev) btnDev.className = `mode-btn ${mode === 'dev' ? 'active' : ''}`;
+    if (btnUi) btnUi.className = `mode-btn ${mode === 'ui' ? 'active' : ''}`;
+    if (devControls) devControls.style.display = mode === 'dev' ? 'block' : 'none';
+    if (uiControls) uiControls.style.display = mode === 'ui' ? 'block' : 'none';
+    logAudit('MODE', `Switched to ${mode === 'dev' ? 'Mode 1: Developer-First' : 'Mode 2: Classic UI Tag Manager'}`, 'log-client');
+  } catch (err) {
+    console.error('[Markov Dummy] Failed switching mode:', err);
+  }
 }
 
 async function sendMarkovEvent(eventName, properties = {}) {
@@ -58,39 +67,62 @@ function trackCheckout() { sendMarkovEvent('checkout_completed', { amount: 329.9
 
 // Mode 2: Declarative Auto-Tracking Delegation
 document.addEventListener('click', (e) => {
-  if (activeMode !== 'ui') return;
-  const target = e.target.closest('[data-markov-track]');
-  if (!target) return;
+  try {
+    if (activeMode !== 'ui') return;
+    const target = e.target && e.target.closest ? e.target.closest('[data-markov-track]') : null;
+    if (!target) return;
 
-  const eventName = target.getAttribute('data-markov-track');
-  const props = {};
-  for (const attr of Array.from(target.attributes)) {
-    if (attr.name.startsWith('data-markov-') && attr.name !== 'data-markov-track') {
-      const key = attr.name.replace('data-markov-', '').replace(/-/g, '_');
-      props[key] = attr.value;
+    const eventName = target.getAttribute('data-markov-track');
+    if (!eventName) return;
+
+    const props = {};
+    for (const attr of Array.from(target.attributes)) {
+      if (attr.name.startsWith('data-markov-') && attr.name !== 'data-markov-track') {
+        const key = attr.name.replace('data-markov-', '').replace(/-/g, '_');
+        props[key] = attr.value;
+      }
     }
+    sendMarkovEvent(eventName, props);
+  } catch (err) {
+    console.error('[Markov Dummy] Auto-track click handling error:', err);
   }
-  sendMarkovEvent(eventName, props);
 });
 
 function logAudit(source, text, cls) {
-  const terminal = document.getElementById('auditLog');
-  const entry = document.createElement('div');
-  entry.className = `log-entry ${cls}`;
-  entry.textContent = `[${new Date().toLocaleTimeString()}] [${source}] ${text}`;
-  terminal.appendChild(entry);
-  terminal.scrollTop = terminal.scrollHeight;
+  try {
+    const terminal = document.getElementById('auditLog');
+    if (!terminal) return;
+    const entry = document.createElement('div');
+    entry.className = `log-entry ${cls}`;
+    entry.textContent = `[${new Date().toLocaleTimeString()}] [${source}] ${text}`;
+    terminal.appendChild(entry);
+    terminal.scrollTop = terminal.scrollHeight;
+  } catch (err) {
+    console.error('[Markov Dummy] logAudit error:', err);
+  }
 }
 
-function clearAuditLog() { document.getElementById('auditLog').innerHTML = ''; }
+function clearAuditLog() {
+  try {
+    const terminal = document.getElementById('auditLog');
+    if (terminal) terminal.innerHTML = '';
+  } catch (err) {
+    console.error('[Markov Dummy] clearAuditLog error:', err);
+  }
+}
 
 async function queryBackendEvents() {
   try {
     const res = await fetch(QUERY_ENDPOINT);
+    if (!res.ok) {
+      logAudit('SERVER', `Failed to query: HTTP ${res.status}`, 'log-error');
+      return;
+    }
     const data = await res.json();
-    logAudit('SERVER', `Fetched ${data.length} persisted events from DB`, 'log-server');
+    const count = Array.isArray(data) ? data.length : (data.events ? data.events.length : 0);
+    logAudit('SERVER', `Fetched ${count} persisted events from DB`, 'log-server');
   } catch (e) {
-    logAudit('SERVER', `Failed to query: ${e.message}`, 'log-error');
+    logAudit('SERVER', `Failed to query: ${e instanceof Error ? e.message : String(e)}`, 'log-error');
   }
 }
 
@@ -98,20 +130,29 @@ async function checkHealth() {
   const badge = document.getElementById('backendStatus');
   try {
     const res = await fetch(HEALTH_ENDPOINT);
-    if (res.ok) {
-      badge.textContent = 'Backend: Online (8080)';
-      badge.className = 'status-badge status-ok';
-    } else {
-      badge.textContent = 'Backend: Error';
-      badge.className = 'status-badge status-err';
+    if (badge) {
+      if (res.ok) {
+        badge.textContent = 'Backend: Online (8080)';
+        badge.className = 'status-badge status-ok';
+      } else {
+        badge.textContent = 'Backend: Error';
+        badge.className = 'status-badge status-err';
+      }
     }
   } catch {
-    badge.textContent = 'Backend: Offline';
-    badge.className = 'status-badge status-err';
+    if (badge) {
+      badge.textContent = 'Backend: Offline';
+      badge.className = 'status-badge status-err';
+    }
   }
 }
 
 window.addEventListener('DOMContentLoaded', () => {
-  checkHealth();
-  setInterval(checkHealth, 5000);
+  try {
+    checkHealth();
+    setInterval(checkHealth, 5000);
+  } catch (err) {
+    console.error('[Markov Dummy] DOMContentLoaded init error:', err);
+  }
+});
 });

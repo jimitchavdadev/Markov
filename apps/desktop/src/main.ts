@@ -5,32 +5,40 @@ import { DesktopStatus } from './types';
 let mainWindow: BrowserWindow | null = null;
 
 function createWindow(): void {
-  mainWindow = new BrowserWindow({
-    width: 1200,
-    height: 800,
-    minWidth: 900,
-    minHeight: 600,
-    title: 'Markov Desktop Studio',
-    backgroundColor: '#090d16',
-    webPreferences: {
-      preload: path.join(__dirname, 'preload.js'),
-      contextIsolation: true,
-      nodeIntegration: false,
-      sandbox: true,
-    },
-  });
+  try {
+    mainWindow = new BrowserWindow({
+      width: 1200,
+      height: 800,
+      minWidth: 900,
+      minHeight: 600,
+      title: 'Markov Desktop Studio',
+      backgroundColor: '#090d16',
+      webPreferences: {
+        preload: path.join(__dirname, 'preload.js'),
+        contextIsolation: true,
+        nodeIntegration: false,
+        sandbox: true,
+      },
+    });
 
-  const studioUrl = process.env.MARKOV_STUDIO_URL;
-  if (studioUrl) {
-    mainWindow.loadURL(studioUrl);
-  } else {
-    const rendererPath = path.join(__dirname, '../renderer/index.html');
-    mainWindow.loadFile(rendererPath);
+    const studioUrl = process.env.MARKOV_STUDIO_URL;
+    if (studioUrl) {
+      mainWindow.loadURL(studioUrl).catch((err) => {
+        console.error('[Markov Desktop] Failed to load studio URL:', err);
+      });
+    } else {
+      const rendererPath = path.join(__dirname, '../renderer/index.html');
+      mainWindow.loadFile(rendererPath).catch((err) => {
+        console.error('[Markov Desktop] Failed to load local renderer file:', err);
+      });
+    }
+
+    mainWindow.on('closed', () => {
+      mainWindow = null;
+    });
+  } catch (err) {
+    console.error('[Markov Desktop] Error creating BrowserWindow:', err);
   }
-
-  mainWindow.on('closed', () => {
-    mainWindow = null;
-  });
 }
 
 // IPC Handlers
@@ -44,7 +52,7 @@ ipcMain.handle('markov:get-status', async (): Promise<DesktopStatus> => {
       collectorConnected = true;
       activeDb = 'sql';
     }
-  } catch (_) {
+  } catch (err) {
     collectorConnected = false;
   }
 
@@ -60,28 +68,54 @@ ipcMain.handle('markov:ping-collector', async (_, endpoint = 'http://localhost:8
   try {
     const res = await fetch(endpoint);
     return { ok: res.ok, status: res.status };
-  } catch {
+  } catch (err) {
     return { ok: false, status: 0 };
   }
 });
 
 ipcMain.handle('markov:get-system-info', async () => {
-  return {
-    platform: process.platform,
-    arch: process.arch,
-    nodeVersion: process.versions.node,
-  };
+  try {
+    return {
+      platform: process.platform,
+      arch: process.arch,
+      nodeVersion: process.versions.node,
+    };
+  } catch (err) {
+    return {
+      platform: 'unknown',
+      arch: 'unknown',
+      nodeVersion: 'unknown',
+    };
+  }
 });
 
-// Lifecycle events
+// Lifecycle and unhandled error events
+process.on('uncaughtException', (err) => {
+  console.error('[Markov Desktop] Uncaught exception:', err);
+});
+
+process.on('unhandledRejection', (reason) => {
+  console.error('[Markov Desktop] Unhandled rejection:', reason);
+});
+
 app.whenReady().then(() => {
-  createWindow();
+  try {
+    createWindow();
+  } catch (err) {
+    console.error('[Markov Desktop] Error during ready startup:', err);
+  }
 
   app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) {
-      createWindow();
+    try {
+      if (BrowserWindow.getAllWindows().length === 0) {
+        createWindow();
+      }
+    } catch (err) {
+      console.error('[Markov Desktop] Error on activate:', err);
     }
   });
+}).catch((err) => {
+  console.error('[Markov Desktop] app.whenReady failed:', err);
 });
 
 app.on('window-all-closed', () => {
