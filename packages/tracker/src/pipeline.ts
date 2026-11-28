@@ -12,16 +12,28 @@ export class Pipeline {
     let index = 0;
 
     const dispatch = async (): Promise<void> => {
-      if (context.isDropped) {
-        return;
+      try {
+        if (context.isDropped) {
+          return;
+        }
+        if (index >= this.middlewares.length) {
+          return;
+        }
+        const middleware = this.middlewares[index++];
+        await middleware(context, dispatch);
+      } catch (err) {
+        if (typeof console !== 'undefined') {
+          console.warn('[Markov Pipeline] Middleware error intercepted:', err);
+        }
       }
-      if (index >= this.middlewares.length) {
-        return;
-      }
-      const middleware = this.middlewares[index++];
-      await middleware(context, dispatch);
     };
 
-    await dispatch();
+    try {
+      await dispatch();
+    } catch (err) {
+      if (typeof console !== 'undefined') {
+        console.warn('[Markov Pipeline] Execution error:', err);
+      }
+    }
   }
 }

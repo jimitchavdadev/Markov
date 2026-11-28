@@ -14,24 +14,49 @@ interface TagManagerClientProps {
 export function TagManagerClient({ initialTags, siteId = "default-site" }: TagManagerClientProps) {
   const [tags, setTags] = useState<TagRule[]>(initialTags);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [errorBanner, setErrorBanner] = useState<string | null>(null);
 
   const handleToggle = (id: string) => {
-    setTags((prev) =>
-      prev.map((t) => (t.id === id ? { ...t, enabled: !t.enabled } : t))
-    );
+    try {
+      setTags((prev) =>
+        prev.map((t) => (t.id === id ? { ...t, enabled: !t.enabled } : t))
+      );
+    } catch {
+      setErrorBanner("Failed updating tag state");
+    }
   };
 
   const handleDelete = async (tagId: string) => {
-    await deleteTag(siteId, tagId);
-    setTags((prev) => prev.filter((t) => t.id !== tagId));
+    setErrorBanner(null);
+    try {
+      const ok = await deleteTag(siteId, tagId);
+      if (ok) {
+        setTags((prev) => prev.filter((t) => t.id !== tagId));
+      } else {
+        setErrorBanner("Failed deleting tag from server.");
+      }
+    } catch (err) {
+      setErrorBanner(err instanceof Error ? err.message : "Error deleting tag");
+    }
   };
 
   const handleCreated = (newTag: TagRule) => {
-    setTags((prev) => [newTag, ...prev]);
+    try {
+      setTags((prev) => [newTag, ...prev]);
+    } catch {
+      // Ignored
+    }
   };
 
   return (
     <div className="space-y-6">
+      {errorBanner && (
+        <div className="p-3 rounded bg-rose-950 border border-rose-800 text-rose-300 text-xs flex justify-between">
+          <span>{errorBanner}</span>
+          <button onClick={() => setErrorBanner(null)} className="font-bold">✕</button>
+        </div>
+      )}
+
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-lg font-semibold text-white">Active Server Tags ({tags.length})</h2>

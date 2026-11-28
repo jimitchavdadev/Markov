@@ -17,24 +17,40 @@ export class MarkovClient<TPlan = Record<string, Record<string, unknown>>> {
     this.config = config;
     this.anonymousId = this.getOrInitAnonymousId();
 
-    // Default Middleware Pipeline (Method 2)
-    this.pipeline.use(consentGuard(() => this.consent));
-    if (config.privacy?.scrubPii) {
-      this.pipeline.use(piiScrubber());
+    try {
+      // Default Middleware Pipeline (Method 2)
+      this.pipeline.use(consentGuard(() => this.consent));
+      if (config.privacy?.scrubPii) {
+        this.pipeline.use(piiScrubber());
+      }
+      if (config.debug) {
+        this.pipeline.use(debugLogger(true));
+      }
+      this.pipeline.use(beaconTransport(config.endpoint));
+    } catch (err) {
+      if (config.debug) {
+        console.warn('[Markov] Failed initializing default middlewares:', err);
+      }
     }
-    if (config.debug) {
-      this.pipeline.use(debugLogger(true));
-    }
-    this.pipeline.use(beaconTransport(config.endpoint));
   }
 
   use(middleware: Middleware): this {
-    this.pipeline.use(middleware);
+    try {
+      this.pipeline.use(middleware);
+    } catch (err) {
+      if (this.config.debug) {
+        console.warn('[Markov] Failed attaching middleware:', err);
+      }
+    }
     return this;
   }
 
   setConsent(consent: Partial<ConsentState>): void {
-    this.consent = { ...this.consent, ...consent };
+    try {
+      this.consent = { ...this.consent, ...consent };
+    } catch {
+      // Graceful fallback
+    }
   }
 
   // Method 1: Type-Safe Autocomplete Event Tracker
@@ -42,37 +58,51 @@ export class MarkovClient<TPlan = Record<string, Record<string, unknown>>> {
     eventName: K,
     properties: TPlan[K]
   ): Promise<void> {
-    const event: MarkovEvent = {
-      id: this.generateUuid(),
-      siteId: this.config.siteId,
-      eventName: String(eventName),
-      anonymousId: this.anonymousId,
-      timestamp: new Date().toISOString(),
-      path: typeof window !== 'undefined' ? window.location.pathname : undefined,
-      referrer: typeof document !== 'undefined' ? document.referrer : undefined,
-      properties: properties as Record<string, unknown>,
-    };
+    try {
+      const event: MarkovEvent = {
+        id: this.generateUuid(),
+        siteId: this.config.siteId,
+        eventName: String(eventName),
+        anonymousId: this.anonymousId,
+        timestamp: new Date().toISOString(),
+        path: typeof window !== 'undefined' ? window.location.pathname : undefined,
+        referrer: typeof document !== 'undefined' ? document.referrer : undefined,
+        properties: (properties || {}) as Record<string, unknown>,
+      };
 
-    await this.pipeline.execute({ event });
+      await this.pipeline.execute({ event });
+    } catch (err) {
+      if (this.config.debug) {
+        console.warn('[Markov] Track call intercepted error:', err);
+      }
+    }
   }
 
   private getOrInitAnonymousId(): string {
-    if (typeof localStorage !== 'undefined') {
-      const stored = localStorage.getItem('__markov_id');
-      if (stored) return stored;
-      const id = this.generateUuid();
-      localStorage.setItem('__markov_id', id);
-      return id;
+    try {
+      if (typeof localStorage !== 'undefined') {
+        const stored = localStorage.getItem('__markov_id');
+        if (stored) return stored;
+        const id = this.generateUuid();
+        localStorage.setItem('__markov_id', id);
+        return id;
+      }
+    } catch {
+      // LocalStorage access denied or throwing (e.g. Safari incognito / iframe)
     }
     return this.generateUuid();
   }
 
   private generateUuid(): string {
-    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
-      const r = (Math.random() * 16) | 0;
-      const v = c === 'x' ? r : (r & 0x3) | 0x8;
-      return v.toString(16);
-    });
+    try {
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+        const r = (Math.random() * 16) | 0;
+        const v = c === 'x' ? r : (r & 0x3) | 0x8;
+        return v.toString(16);
+      });
+    } catch {
+      return `markov_${Date.now()}_${Math.floor(Math.random() * 1000000)}`;
+    }
   }
 }
 

@@ -2,14 +2,31 @@ import { contextBridge, ipcRenderer } from 'electron';
 import { DesktopStatus, MarkovDesktopAPI } from './types';
 
 const api: MarkovDesktopAPI = {
-  getStatus: (): Promise<DesktopStatus> => {
-    return ipcRenderer.invoke('markov:get-status');
+  getStatus: async (): Promise<DesktopStatus> => {
+    try {
+      return await ipcRenderer.invoke('markov:get-status');
+    } catch {
+      return {
+        version: '0.1.0',
+        platform: 'unknown',
+        collectorConnected: false,
+        activeDatabase: 'unknown',
+      };
+    }
   },
-  pingCollector: (endpoint?: string) => {
-    return ipcRenderer.invoke('markov:ping-collector', endpoint);
+  pingCollector: async (endpoint?: string) => {
+    try {
+      return await ipcRenderer.invoke('markov:ping-collector', endpoint);
+    } catch {
+      return { ok: false, status: 0 };
+    }
   },
-  getSystemInfo: () => {
-    return ipcRenderer.invoke('markov:get-system-info');
+  getSystemInfo: async () => {
+    try {
+      return await ipcRenderer.invoke('markov:get-system-info');
+    } catch {
+      return { platform: 'unknown', arch: 'unknown', nodeVersion: 'unknown' };
+    }
   },
 };
 

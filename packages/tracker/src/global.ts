@@ -11,45 +11,57 @@ declare global {
 }
 
 function autoInit(): void {
-  if (typeof document === 'undefined') return;
+  try {
+    if (typeof document === 'undefined') return;
 
-  // Inspect drop-in <script src="..." data-site-id="..." data-auto-track="true">
-  const script =
-    (document.currentScript as HTMLScriptElement) ||
-    document.querySelector('script[data-site-id]');
+    const script =
+      (document.currentScript as HTMLScriptElement) ||
+      document.querySelector('script[data-site-id]');
 
-  if (script) {
-    const siteId = script.getAttribute('data-site-id') || 'default-site';
-    const endpoint = script.getAttribute('data-endpoint') || 'http://localhost:8080';
-    const autoTrack = script.getAttribute('data-auto-track') !== 'false';
+    if (script) {
+      const siteId = script.getAttribute('data-site-id') || 'default-site';
+      const endpoint = script.getAttribute('data-endpoint') || 'http://localhost:8080';
+      const autoTrack = script.getAttribute('data-auto-track') !== 'false';
 
-    const client = createMarkov({
-      siteId,
-      endpoint,
-      privacy: { scrubPii: true },
-    });
+      const client = createMarkov({
+        siteId,
+        endpoint,
+        privacy: { scrubPii: true },
+      });
 
-    if (autoTrack) {
-      enableAutoTracking(client);
+      if (autoTrack) {
+        enableAutoTracking(client);
+      }
+
+      window.Markov = client;
     }
-
-    window.Markov = client;
+  } catch (err) {
+    console.warn('[Markov] Auto-initialization error intercepted:', err);
   }
 }
 
 // Global initialization helper
 if (typeof window !== 'undefined') {
-  window.Markov = window.Markov || ({} as any);
-  window.Markov.init = (config) => {
-    const client = createMarkov(config);
-    if (config.autoTrack !== false) {
-      enableAutoTracking(client);
-    }
-    window.Markov = client;
-    return client;
-  };
+  try {
+    window.Markov = window.Markov || ({} as any);
+    window.Markov.init = (config) => {
+      try {
+        const client = createMarkov(config);
+        if (config.autoTrack !== false) {
+          enableAutoTracking(client);
+        }
+        window.Markov = client;
+        return client;
+      } catch (err) {
+        console.warn('[Markov] Failed in manual init:', err);
+        return {} as any;
+      }
+    };
 
-  autoInit();
+    autoInit();
+  } catch (err) {
+    console.warn('[Markov] Window attachment error:', err);
+  }
 }
 
 export * from './index';
