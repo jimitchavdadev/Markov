@@ -7,15 +7,15 @@ Markov is a high-throughput, privacy-first web analytics and edge tag management
 [ Browser / App Client ]
        │  (Lightweight tracker <3KB / Web Worker)
        ▼
-[ Markov Collector ] (Rust / Axum)
-       │  (IP anonymization, UA parsing, geo-lookup, validation)
-       ├─────────────────────────┐
-       ▼ (Async Batch Insert)    ▼ (Server-Side Tag Engine)
-[ ClickHouse OLAP ]      [ External Destinations ]
-  (Raw & Aggregated)       (Meta, TikTok, Google Ads, Webhooks)
+[ Markov Ingestion & API ] (Rust / Axum)
+       │  (Rate limit, IP anonymization, Serde validation)
+       ├───────────────────────────────────────────┐
+       ▼ (Pluggable EventStore Trait)              ▼ (SeaORM Layer)
+[ OLAP / NoSQL Database ]                  [ Relational Metadata DB ]
+  (ClickHouse / MongoDB / Document)          (Postgres / MySQL / SQLite)
        │
-       ▼ (Fast Analytical Queries)
-[ Next.js Dashboard UI ]
+       ▼ (Secure Internal API / Aggregated DTOs Only)
+[ Next.js Dashboard UI ]  <-- Presentation ONLY (Zero Direct DB Access)
 ```
 
 ## 2. Component Specifications
@@ -24,24 +24,18 @@ Markov is a high-throughput, privacy-first web analytics and edge tag management
 - Pure TypeScript, bundled size < 3KB.
 - Zero-dependency, supports `navigator.sendBeacon` and fallback `fetch`.
 - Cookieless by default (session hashes reset daily).
-- Tag evaluation offloaded to Web Workers or server-side to avoid main-thread UI blocking.
 
-### B. Ingestion & Collector Service (`apps/backend/collector`)
-- Built in Rust using `axum` and `tokio`.
-- High-concurrency event ingestion: validates event payloads, generates cryptographically salted daily visitor hashes, and buffers events in memory.
-- Performs async bulk inserts into ClickHouse (e.g. batch size: 5,000 events or 1-second timeout).
+### B. Ingestion & Compute Engine (`apps/backend`)
+- High-concurrency event ingestion: validates payloads, hashes IPs with daily salt, and buffers events.
+- Performs all data aggregation, sessionization, and metrics processing on the backend.
+- Server-side tag execution: dispatches conversion webhooks without client DOM lag.
 
-### C. Analytical Storage (`ClickHouse`)
-- Columnar MergeTree tables partitioned by month (`toYYYYMM(timestamp)`).
-- Primary keys ordered by `(site_id, timestamp, event_name)`.
-- Eliminates GA4 data sampling: 100% precision with sub-second query response times.
+### C. Pluggable Storage & ORM Architecture
+- **Metadata & Configs**: Managed via **SeaORM** (type-safe active models for Postgres, MySQL, SQLite).
+- **Event Storage**: Columnar OLAP (ClickHouse) and NoSQL stores accessed via strongly typed repository traits (`EventStore`).
+- **Zero Raw Queries**: All database operations are fully parameterized and typed.
 
-### D. Tag Management Engine (`apps/backend/tag-engine`)
-- Replaces GTM client-side script bloat.
-- Evaluates triggers (Pageview, Click, Custom Event) and variables.
-- Executes server-side conversions and webhooks without exposing user devices to heavy third-party SDKs.
-
-### E. Dashboard Application (`apps/frontend`)
+### D. Presentation Layer (`apps/frontend`)
 - Next.js App Router with React Server Components.
-- Intuitive, clutter-free UI with instant page transitions and streaming charts.
-- Direct typed analytical queries against the query layer.
+- Strictly a presentation layer: displays aggregated data delivered by the Rust backend API.
+- Zero database credentials or drivers in the frontend repository.
