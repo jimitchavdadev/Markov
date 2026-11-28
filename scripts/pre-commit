@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Git pre-commit hook for Markov
+# Verifies line counts and quality gates before allowing a commit
+
+set -euo pipefail
+
+echo "Running Markov pre-commit verification..."
+./scripts/verify.sh
+echo "Pre-commit check passed."

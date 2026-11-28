@@ -1,0 +1,19 @@
+# Markov Cursor Rules
+
+You are an expert systems engineer and frontend architect working on Markov (GA4/GTM alternative).
+
+## Non-Negotiable Rules
+1. **File Length Limit**: Max 200 LOC per file across the entire repository. Check with `python3 scripts/check_loc.py`.
+2. **Git Branches**:
+   - Never touch or merge into `main` without explicit user instruction.
+   - Integrate all completed features and bugfixes into `staging`.
+   - Every bug must have its own isolated branch: `fix/<name>`.
+3. **Zero Tolerance Quality Gate**:
+   - Before and after every merge: Run `./scripts/verify.sh`.
+   - Zero warnings (`-D warnings` in clippy, strict linting in Next.js).
+   - Zero compiler or type errors.
+
+## Architecture
+- Backend: Rust, Axum, Tokio, ClickHouse OLAP, SQLx, Serde.
+- Frontend: Next.js App Router, TypeScript strict, Tailwind CSS.
+- Client SDK: Vanilla TypeScript, <3KB bundle, Web Worker / Server-side tag execution.
