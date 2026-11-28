@@ -21,17 +21,13 @@ function createWindow(): void {
       },
     });
 
-    const studioUrl = process.env.MARKOV_STUDIO_URL;
-    if (studioUrl) {
-      mainWindow.loadURL(studioUrl).catch((err) => {
-        console.error('[Markov Desktop] Failed to load studio URL:', err);
-      });
-    } else {
+    const studioUrl = process.env.MARKOV_STUDIO_URL || 'http://localhost:3000';
+    mainWindow.loadURL(studioUrl).catch(() => {
       const rendererPath = path.join(__dirname, '../renderer/index.html');
-      mainWindow.loadFile(rendererPath).catch((err) => {
+      mainWindow?.loadFile(rendererPath).catch((err) => {
         console.error('[Markov Desktop] Failed to load local renderer file:', err);
       });
-    }
+    });
 
     mainWindow.on('closed', () => {
       mainWindow = null;
