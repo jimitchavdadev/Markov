@@ -1,0 +1,57 @@
+// Tailwind CSS Preset for Markov Design System (Obsidian Telemetry & Precision Engine)
+
+export const markovTailwindPreset = {
+  theme: {
+    extend: {
+      colors: {
+        theme: {
+          surface: 'var(--color-surface)',
+          surfaceDim: 'var(--color-surface-dim)',
+          surfaceBright: 'var(--color-surface-bright)',
+          surfaceContainerLowest: 'var(--color-surface-container-lowest)',
+          surfaceContainerLow: 'var(--color-surface-container-low)',
+          surfaceContainer: 'var(--color-surface-container)',
+          surfaceContainerHigh: 'var(--color-surface-container-high)',
+          surfaceContainerHighest: 'var(--color-surface-container-highest)',
+          onSurface: 'var(--color-on-surface)',
+          onSurfaceVariant: 'var(--color-on-surface-variant)',
+          inverseSurface: 'var(--color-inverse-surface)',
+          inverseOnSurface: 'var(--color-inverse-on-surface)',
+          outline: 'var(--color-outline)',
+          outlineVariant: 'var(--color-outline-variant)',
+          primary: 'var(--color-primary)',
+          onPrimary: 'var(--color-on-primary)',
+          primaryContainer: 'var(--color-primary-container)',
+          onPrimaryContainer: 'var(--color-on-primary-container)',
+          secondary: 'var(--color-secondary)',
+          onSecondary: 'var(--color-on-secondary)',
+          tertiary: 'var(--color-tertiary)',
+          onTertiary: 'var(--color-on-tertiary)',
+          error: 'var(--color-error)',
+          onError: 'var(--color-on-error)',
+          background: 'var(--color-background)',
+          onBackground: 'var(--color-on-background)',
+          canvasBase: 'var(--color-canvas-base)',
+          surfaceSubtle: 'var(--color-surface-subtle)',
+          surfaceElevated: 'var(--color-surface-elevated)',
+          surfaceHover: 'var(--color-surface-hover)',
+          borderSubtle: 'var(--color-border-subtle)',
+          borderStrong: 'var(--color-border-strong)',
+          borderAccent: 'var(--color-border-accent)',
+        },
+      },
+      fontFamily: {
+        display: ['Geist', 'sans-serif'],
+        body: ['Inter', 'sans-serif'],
+        mono: ['JetBrains Mono', 'monospace'],
+      },
+      borderRadius: {
+        sm: '0.125rem',
+        DEFAULT: '0.25rem',
+        md: '0.375rem',
+        lg: '0.5rem',
+        xl: '0.75rem',
+      },
+    },
+  },
+};

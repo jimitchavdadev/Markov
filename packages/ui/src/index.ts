@@ -6,3 +6,4 @@ export * from "./metrics-card";
 export * from "./status-pill";
 export * from "./terminal";
 export * from "./event-row";
+export * from "./theme";

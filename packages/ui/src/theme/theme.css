@@ -1,0 +1,77 @@
+/* Central Theme CSS Variables for Markov Design System (Obsidian Telemetry & Precision Engine) */
+
+:root, [data-theme="light"] {
+  --color-surface: #faf8ff;
+  --color-surface-dim: #d2d9f4;
+  --color-surface-bright: #faf8ff;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #f2f3ff;
+  --color-surface-container: #eaedff;
+  --color-surface-container-high: #e2e7ff;
+  --color-surface-container-highest: #dae2fd;
+  --color-on-surface: #131b2e;
+  --color-on-surface-variant: #3d4a42;
+  --color-inverse-surface: #283044;
+  --color-inverse-on-surface: #eef0ff;
+  --color-outline: #6d7a72;
+  --color-outline-variant: #bccac0;
+  --color-surface-tint: #006c4a;
+  --color-primary: #006948;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #00855d;
+  --color-on-primary-container: #f5fff7;
+  --color-secondary: #4b41e1;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #645efb;
+  --color-tertiary: #6b38d4;
+  --color-on-tertiary: #ffffff;
+  --color-error: #ba1a1a;
+  --color-on-error: #ffffff;
+  --color-background: #faf8ff;
+  --color-on-background: #131b2e;
+  --color-canvas-base: #F8FAFC;
+  --color-surface-subtle: #FFFFFF;
+  --color-surface-elevated: #F1F5F9;
+  --color-surface-hover: #E2E8F0;
+  --color-border-subtle: #E2E8F0;
+  --color-border-strong: #CBD5E1;
+  --color-border-accent: rgba(5, 150, 105, 0.4);
+}
+
+.dark, [data-theme="dark"] {
+  --color-surface: #101319;
+  --color-surface-dim: #101319;
+  --color-surface-bright: #363940;
+  --color-surface-container-lowest: #0b0e14;
+  --color-surface-container-low: #191c22;
+  --color-surface-container: #1d2026;
+  --color-surface-container-high: #272a31;
+  --color-surface-container-highest: #32353c;
+  --color-on-surface: #e1e2eb;
+  --color-on-surface-variant: #bbcabf;
+  --color-inverse-surface: #e1e2eb;
+  --color-inverse-on-surface: #2e3037;
+  --color-outline: #86948a;
+  --color-outline-variant: #3c4a42;
+  --color-surface-tint: #4edea3;
+  --color-primary: #4edea3;
+  --color-on-primary: #003824;
+  --color-primary-container: #10b981;
+  --color-on-primary-container: #00422b;
+  --color-secondary: #c0c1ff;
+  --color-on-secondary: #1000a9;
+  --color-secondary-container: #3131c0;
+  --color-tertiary: #4cd7f6;
+  --color-on-tertiary: #003640;
+  --color-error: #ffb4ab;
+  --color-on-error: #690005;
+  --color-background: #101319;
+  --color-on-background: #e1e2eb;
+  --color-canvas-base: #090A0F;
+  --color-surface-subtle: #0E1117;
+  --color-surface-elevated: #161B22;
+  --color-surface-hover: #1F242C;
+  --color-border-subtle: #21262D;
+  --color-border-strong: #30363D;
+  --color-border-accent: rgba(16, 185, 129, 0.4);
+}
