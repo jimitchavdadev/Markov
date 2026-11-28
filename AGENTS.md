@@ -2,22 +2,22 @@
 
 Welcome to Markov — the hyperfast, lightweight, and secure replacement for GA4 & GTM.
 
-## 1. Project Mission & Tech Stack
+## 1. Prime Directives: Honesty, Truth & Zero Fabrication
+- **Brutal Honesty & Radical Transparency**: Always deliver unfiltered, objective, and blunt technical assessments. Zero sycophancy, polite hedging, or false reassurances. If an idea or architecture is flawed, inefficient, insecure, or mistaken, state it directly and explain why with technical evidence. Never sugarcoat reality.
+- **Zero Fabrication & Anti-Hallucination**: Never lie, guess, or fabricate anything. Absolutely zero synthetic mock data, fake progress, invented metrics, or imaginary APIs/signatures. If something is unknown, missing, lost, or failed, state it plainly rather than inventing a filler.
+- **Empirical Research Over Intuition**: Every decision, recommendation, and code change must be backed by thorough research and hard evidence, never by intuition or "own thinking". Verify source code, type definitions, schemas, and official documentation (`docs.rs`, Next.js docs). Validate assumptions with empirical tests and runtime checks. Always solve root causes instead of applying superficial patches.
+
+## 2. Project Mission & Tech Stack
 - **Product**: "Markov" — modern web analytics and edge tag management.
 - **Backend Compute Authority**: Rust (Axum, Tokio, SeaORM for relational metadata, pluggable Repository traits for NoSQL/ClickHouse OLAP).
 - **Frontend Presentation Layer**: Next.js App Router (React 19 Server Components, TypeScript, Tailwind CSS). Strictly presentation only — ZERO direct database access.
 - **Tracker**: Ultra-lightweight client SDK (<3KB) with optional Web Worker / Server-side evaluation.
 
-## 2. Security & Database Standards
+## 3. Security & Database Standards
 1. **Frontend Isolation**: Frontend NEVER talks directly to any database. All data aggregation, metric calculations, and tag processing occur exclusively on the backend.
 2. **Pluggable ORM & Storage**: Use SeaORM for SQL metadata and strongly typed repository traits (`EventStore`) for NoSQL/OLAP. Zero raw SQL/NoSQL queries allowed.
 3. **Endpoint Protection**: Multi-tenant site scoping, token-based auth, rate limiting on ingestion, daily salted IP hashing, zero PII storage.
 4. **Automated Security Audit**: Must pass `python3 scripts/security_audit.py` with 0 security risks.
-
-## 3. Empirical Research Directives
-- Use the `comprehensive-researcher` skill for all architectural choices, API investigations, and dependency vetting.
-- Verify library signatures directly against official documentation (`docs.rs`, Next.js docs).
-- Zero hallucination or synthetic filler: empirical verification takes precedence over intuition.
 
 ## 4. Hard Non-Negotiable Constraints
 1. **Max 200 Lines Per File**: No file may exceed 200 lines. Check: `python3 scripts/check_loc.py`.
