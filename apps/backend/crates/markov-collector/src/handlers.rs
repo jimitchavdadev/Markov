@@ -26,7 +26,14 @@ pub struct AppState {
 }
 
 #[derive(Debug, Deserialize)]
-pub struct IngestPayload {
+#[serde(untagged)]
+pub enum IngestPayload {
+    Single(SingleEventPayload),
+    Batch(Vec<SingleEventPayload>),
+}
+
+#[derive(Debug, Deserialize)]
+pub struct SingleEventPayload {
     pub site_id: String,
     pub event_name: String,
     pub anonymous_id: Option<String>,
@@ -61,33 +68,48 @@ pub async fn collect(
         .and_then(|h| h.to_str().ok())
         .map(String::from);
 
-    let anon_id = payload.anonymous_id.unwrap_or_else(|| {
-        state.anonymizer.anonymize_ip(raw_ip, ua.as_deref())
-    });
-
-    let event = EventRecord {
-        id: Uuid::new_v4(),
-        site_id: payload.site_id,
-        event_name: payload.event_name,
-        anonymous_id: anon_id,
-        session_id: payload.session_id,
-        timestamp: Utc::now(),
-        path: payload.path,
-        referrer: payload.referrer,
-        user_agent: ua,
-        properties: payload.properties.unwrap_or_else(|| json!({})),
+    let items = match payload {
+        IngestPayload::Single(item) => vec![item],
+        IngestPayload::Batch(items) => items,
     };
 
-    if let Some(kafka) = &state.kafka_producer {
-        kafka.produce(&event);
-        return (StatusCode::ACCEPTED, Json(json!({ "status": "queued", "stream": "kafka" }))).into_response();
+    let total = items.len();
+    let stream_dest = if state.kafka_producer.is_some() { "kafka" } else { "memory" };
+
+    for item in items {
+        let anon_id = item.anonymous_id.unwrap_or_else(|| {
+            state.anonymizer.anonymize_ip(raw_ip, ua.as_deref())
+        });
+
+        let event = EventRecord {
+            id: Uuid::new_v4(),
+            site_id: item.site_id,
+            event_name: item.event_name,
+            anonymous_id: anon_id,
+            session_id: item.session_id,
+            timestamp: Utc::now(),
+            path: item.path,
+            referrer: item.referrer,
+            user_agent: ua.clone(),
+            properties: item.properties.unwrap_or_else(|| json!({})),
+        };
+
+        if let Some(kafka) = &state.kafka_producer {
+            kafka.produce(&event);
+        } else if state.buffer.push(event).await.is_err() {
+            return (StatusCode::SERVICE_UNAVAILABLE, "Buffer full").into_response();
+        }
     }
 
-    if state.buffer.push(event).await.is_err() {
-        return (StatusCode::SERVICE_UNAVAILABLE, "Buffer full").into_response();
-    }
-
-    (StatusCode::ACCEPTED, Json(json!({ "status": "queued", "stream": "memory" }))).into_response()
+    (
+        StatusCode::ACCEPTED,
+        Json(json!({
+            "status": "queued",
+            "count": total,
+            "stream": stream_dest
+        })),
+    )
+        .into_response()
 }
 
 pub async fn query_events(

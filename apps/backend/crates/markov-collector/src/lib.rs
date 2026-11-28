@@ -3,6 +3,7 @@ pub mod buffer;
 pub mod config;
 pub mod handlers;
 pub mod kafka_producer;
+pub mod pixel;
 pub mod tag_handlers;
 
 pub use anonymizer::IpAnonymizer;

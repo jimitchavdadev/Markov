@@ -64,17 +64,32 @@ services:
       postgres:
         condition: service_healthy
 
+  lb:
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+    container_name: markov-lb
+    entrypoint: ["/usr/local/bin/markov-lb"]
+    environment:
+      MARKOV_LB_PORT: "8000"
+      MARKOV_UPSTREAMS: "http://collector:8080"
+      MARKOV_LB_STRATEGY: "round_robin"
+    ports:
+      - "8000:8000"
+    depends_on:
+      - collector
+
   studio:
     build:
       context: .
       dockerfile: apps/frontend/Dockerfile
     container_name: markov-studio
     environment:
-      NEXT_PUBLIC_COLLECTOR_URL: "http://collector:8080"
+      NEXT_PUBLIC_COLLECTOR_URL: "http://lb:8000"
     ports:
       - "3000:3000"
     depends_on:
-      - collector
+      - lb
 
 volumes:
   postgres_data:

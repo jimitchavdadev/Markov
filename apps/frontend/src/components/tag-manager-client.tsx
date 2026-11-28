@@ -57,14 +57,14 @@ export function TagManagerClient({ initialTags, siteId = "default-site" }: TagMa
         </div>
       )}
 
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-white">Active Server Tags ({tags.length})</h2>
+          <h2 className="text-base sm:text-lg font-semibold text-white">Active Server Tags ({tags.length})</h2>
           <p className="text-xs text-slate-400">
             Dispatched securely from Rust engine without browser container bloat.
           </p>
         </div>
-        <Button variant="primary" size="sm" onClick={() => setIsModalOpen(true)}>
+        <Button variant="primary" size="sm" onClick={() => setIsModalOpen(true)} className="w-full sm:w-auto">
           + Create Tag
         </Button>
       </div>

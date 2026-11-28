@@ -15,12 +15,12 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
 
   return (
     <html lang="en" className="dark">
-      <body className="bg-[#090d16] text-slate-100 min-h-screen flex flex-col">
+      <body className="bg-[#090d16] text-slate-100 min-h-screen flex flex-col antialiased">
         <Navbar status={status} />
-        <main className="flex-1 max-w-7xl w-full mx-auto px-6 py-8">
+        <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
           {children}
         </main>
-        <footer className="border-t border-slate-800/80 py-6 text-center text-xs text-slate-500">
+        <footer className="border-t border-slate-800/80 px-4 py-6 text-center text-xs text-slate-500">
           Markov — Zero-PII, Cryptographically Salted IP Analytics & Edge Tag Engine.
         </footer>
       </body>

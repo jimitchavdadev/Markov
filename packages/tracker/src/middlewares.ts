@@ -1,4 +1,5 @@
 import { ConsentState, EventContext, Middleware } from './types';
+import { enqueueOffline, setupOfflineFlush } from './offline-queue';
 
 export function consentGuard(getConsent: () => ConsentState): Middleware {
   return (context, next) => {
@@ -58,6 +59,8 @@ export function debugLogger(verbose: boolean = false): Middleware {
 }
 
 export function beaconTransport(endpoint: string): Middleware {
+  setupOfflineFlush(endpoint);
+
   return async (context) => {
     let payload = '';
     try {
@@ -72,6 +75,11 @@ export function beaconTransport(endpoint: string): Middleware {
       });
     } catch (e) {
       console.warn('[Markov] Serialization error in beacon transport:', e);
+      return;
+    }
+
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      enqueueOffline(payload);
       return;
     }
 
@@ -94,7 +102,8 @@ export function beaconTransport(endpoint: string): Middleware {
         keepalive: true,
       });
     } catch (e) {
-      console.warn('[Markov] Failed delivering event to collector:', e);
+      enqueueOffline(payload);
+      console.warn('[Markov] Failed delivering event, queued offline:', e);
     }
   };
 }
