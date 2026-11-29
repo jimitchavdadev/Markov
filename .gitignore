@@ -54,3 +54,7 @@ temp/
 .turbo/
 .cache/
 tsconfig.tsbuildinfo
+*.db
+*.db-shm
+*.db-wal
+*.sqlite*

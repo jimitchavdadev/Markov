@@ -6,6 +6,8 @@
     "apps/*"
   ],
   "scripts": {
+    "dev": "./start.sh",
+    "dev:desktop": "./start.sh --desktop",
     "lint": "pnpm -r run lint 2>/dev/null || true",
     "typecheck": "pnpm -r run typecheck",
     "build": "pnpm -r run build"
